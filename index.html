@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TradeBridge — İzmir Ticaret Odası</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+  font-size: 14px; color: #0f172a; background: #f8fafc; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; outline: none; }
+a { color: inherit; text-decoration: none; }
+table { border-collapse: collapse; width: 100%; }
+
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 260px; background: white; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; flex-shrink: 0; }
+.main { flex: 1; min-width: 0; overflow-x: hidden; }
+.topbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 14px 32px; background: white; border-bottom: 1px solid #f1f5f9; position: relative; }
+.topbar-btn { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475569; padding: 6px 12px; border-radius: 8px; transition: background 0.15s; }
+.topbar-btn:hover { background: #f8fafc; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; }
+
+.dropdown { position: absolute; top: 56px; right: 32px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 10px 25px rgba(15,23,42,0.1); padding: 6px; min-width: 180px; z-index: 100; display: none; }
+.dropdown.show { display: block; }
+.dropdown-item { padding: 9px 12px; border-radius: 6px; font-size: 13px; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.dropdown-item:hover { background: #f1f5f9; }
+.dropdown-item.active { background: #eff6ff; color: #1e40af; font-weight: 500; }
+
+.logo-wrap { padding: 18px 22px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.logo-icon { width: 56px; height: 56px; flex-shrink: 0; }
+.logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+.logo-text-img { height: 28px; object-fit: contain; display: block; }
+.logo-sub { font-size: 10px; color: #64748b; margin-top: 3px; }
+
+.nav { flex: 1; overflow-y: auto; padding: 16px 12px; }
+.nav-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; font-weight: 600; padding: 0 12px; margin-bottom: 8px; }
+.nav-section:not(:first-child) { margin-top: 18px; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; color: #475569; cursor: pointer; margin-bottom: 2px; font-size: 13.5px; transition: background 0.12s, color 0.12s; }
+.nav-item:hover { background: #f1f5f9; }
+.nav-item.active { background: #1e3a8a; color: white; }
+.nav-item.active .nav-icon { color: white; }
+.nav-icon { width: 16px; height: 16px; color: #64748b; flex-shrink: 0; }
+.nav-item.active .nav-icon { color: white; }
+.saved-count { margin-left: auto; background: #ef4444; color: white; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600; display: none; }
+.saved-count.visible { display: inline-block; }
+
+.mode-switch { display: flex; margin: 12px 12px 0; border-radius: 10px; overflow: hidden; border: 2px solid #1e3a8a; }
+.mode-btn { flex: 1; padding: 10px 8px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; }
+.mode-btn.active-mode { background: #1e3a8a; color: white; }
+.mode-btn:not(.active-mode) { background: white; color: #1e3a8a; }
+.mode-btn:not(.active-mode):hover { background: #eff6ff; }
+
+.izto-badge { margin: 12px auto; cursor: pointer; text-align: center; }
+.izto-badge img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.izto-badge .izto-label { font-size: 9.5px; color: #64748b; margin-top: 4px; font-weight: 600; }
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.hero { padding: 40px 32px; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #bfdbfe 100%); position: relative; overflow: hidden; min-height: 180px; }
+.hero-bg { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(30,58,138,0.92) 0%, rgba(30,64,175,0.82) 40%, rgba(59,130,246,0.55) 70%, rgba(191,219,254,0.3) 100%); z-index: 1; }
+.hero-img { position: absolute; inset: 0; background: url('saat_kulesi.jpg') center/cover no-repeat; z-index: 0; }
+.hero-img.global-bg { background-image: url('global.jpg'); }
+.hero h1 { font-size: 36px; font-weight: 800; color: white; margin-bottom: 6px; position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.hero p { color: rgba(255,255,255,0.9); font-size: 15px; position: relative; z-index: 2; }
+
+
+.content { padding: 24px 32px; }
+.card { background: white; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); border: 1px solid #f1f5f9; padding: 22px; }
+.search-card { margin-top: -48px; position: relative; z-index: 20; margin-bottom: 24px; }
+
+.tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; }
+.tab { padding: 12px 4px; font-size: 13.5px; color: #64748b; border-bottom: 3px solid transparent; transition: color 0.15s, border-color 0.15s; cursor: pointer; }
+.tab.active { color: #1e40af; border-bottom-color: #1e40af; font-weight: 600; }
+.tab:hover:not(.active) { color: #1e40af; }
+
+.search-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.search-input-wrap { flex: 1; min-width: 260px; position: relative; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
+.search-input { width: 100%; padding: 12px 14px 12px 42px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 13.5px; background: white; transition: border 0.15s, box-shadow 0.15s; }
+.search-input:focus { border-color: #1e40af; box-shadow: 0 0 0 3px #dbeafe; }
+.select { padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: white; font-size: 13.5px; min-width: 160px; cursor: pointer; }
+.select:focus { border-color: #1e40af; }
+
+.btn-primary { padding: 12px 30px; border-radius: 10px; background: #1e3a8a; color: white; font-size: 13.5px; font-weight: 600; transition: background 0.15s, transform 0.1s; }
+.btn-primary:hover { background: #172554; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary { padding: 10px 16px; border-radius: 8px; background: white; color: #475569; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; cursor: pointer; }
+.btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+.stat-card { display: flex; align-items: flex-start; gap: 14px; }
+.stat-icon { width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stat-icon.blue { background: #dbeafe; color: #2563eb; }
+.stat-icon.green { background: #d1fae5; color: #059669; }
+.stat-icon.purple { background: #ede9fe; color: #7c3aed; }
+.stat-icon.amber { background: #fef3c7; color: #d97706; }
+.stat-label { font-size: 12px; color: #64748b; font-weight: 500; }
+.stat-value { font-size: 26px; font-weight: 800; color: #1e3a8a; margin-top: 2px; }
+.stat-sub { font-size: 11px; color: #94a3b8; }
+
+.grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; margin-bottom: 24px; }
+.col-3 { grid-column: span 3; }
+.col-9 { grid-column: span 9; }
+@media (max-width: 1100px) { .col-3, .col-9 { grid-column: span 12; } }
+
+.filter-block { margin-bottom: 14px; }
+.filter-label { font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 6px; display: block; }
+.filter-input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; background: white; }
+.btn-block { width: 100%; }
+.filter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.filter-header h3 { font-size: 16px; font-weight: 700; color: #1e3a8a; }
+.clear-btn { font-size: 12px; color: #1d4ed8; cursor: pointer; }
+.clear-btn:hover { text-decoration: underline; }
+
+.table-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+.table-head h3 { font-size: 17px; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 6px; }
+.table-head .desc { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+.table-actions { display: flex; align-items: center; gap: 16px; }
+.calc-link { font-size: 12px; color: #1d4ed8; display: flex; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; }
+.calc-link:hover { text-decoration: underline; }
+
+.market-table { overflow-x: auto; }
+.market-table table { font-size: 13px; }
+.market-table th { text-align: left; padding: 12px 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; font-weight: 600; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+.market-table th .sub { font-weight: 400; color: #cbd5e1; display: block; text-transform: none; font-size: 9.5px; }
+.market-table td { padding: 14px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.market-table tr.clickable { cursor: pointer; }
+.market-table tr.clickable:hover td { background: #eff6ff; }
+.market-table tr:last-child td { border-bottom: none; }
+
+.flag { font-size: 20px; }
+.country-cell { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.share-cell .pct { font-weight: 500; margin-bottom: 4px; font-size: 13px; }
+.progress { width: 70px; height: 5px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #1e40af); border-radius: 3px; transition: width 0.5s ease; }
+.score { font-weight: 700; color: #1e3a8a; font-size: 14px; }
+.tariff-green { color: #059669; font-weight: 600; }
+.tariff-amber { color: #d97706; font-weight: 600; }
+.tariff-red { color: #ef4444; font-weight: 600; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+.badge.low { background: #d1fae5; color: #065f46; }
+.badge.medium { background: #fef3c7; color: #92400e; }
+.badge.high { background: #fee2e2; color: #991b1b; }
+
+.feature-card { padding: 20px; border-radius: 16px; border: 1px solid; transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; }
+.feature-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(30, 58, 138, 0.12); }
+.feature-card.blue { background: #eff6ff; border-color: #dbeafe; }
+.feature-card.green { background: #ecfdf5; border-color: #d1fae5; }
+.feature-card.amber { background: #fffbeb; border-color: #fef3c7; }
+.feature-card.purple { background: #f5f3ff; border-color: #ede9fe; }
+.fc-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.fc-icon { width: 40px; height: 40px; border-radius: 12px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; }
+.fc-icon.blue { color: #2563eb; }
+.fc-icon.green { color: #059669; }
+.fc-icon.amber { color: #d97706; }
+.fc-icon.purple { color: #7c3aed; }
+.fc-title { font-weight: 700; color: #1e3a8a; margin-top: 12px; }
+.fc-desc { font-size: 11.5px; color: #475569; margin-top: 4px; line-height: 1.5; }
+
+.source { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #64748b; margin-bottom: 24px; }
+
+.importer-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+@media (max-width: 1100px) { .importer-grid { grid-template-columns: 1fr; } }
+.companies-list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.companies-list-header h3 { font-size: 17px; font-weight: 700; color: #1e3a8a; }
+.companies-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .companies-grid { grid-template-columns: 1fr; } }
+
+.company-card { background: white; border-radius: 14px; border: 1px solid #f1f5f9; padding: 18px; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+.company-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(30, 58, 138, 0.08); border-color: #93c5fd; }
+.company-top { display: flex; gap: 12px; margin-bottom: 12px; }
+.company-logo { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+.company-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.company-name { font-weight: 700; color: #1e3a8a; font-size: 14.5px; cursor: pointer; }
+.company-name:hover { text-decoration: underline; }
+.company-sector { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+.heart-btn { color: #cbd5e1; margin-left: auto; transition: color 0.15s, transform 0.15s; cursor: pointer; background: none; border: none; }
+.heart-btn:hover { color: #ef4444; transform: scale(1.15); }
+.heart-btn.saved { color: #ef4444; }
+.heart-btn.saved svg { fill: #ef4444; }
+.company-desc { font-size: 11.5px; color: #475569; margin-bottom: 12px; line-height: 1.5; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.tag { font-size: 10px; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; }
+.company-info { border-top: 1px solid #f1f5f9; padding-top: 10px; font-size: 11.5px; color: #475569; }
+.company-info .row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.company-actions { display: flex; gap: 8px; margin-top: 14px; }
+.company-actions .btn { flex: 1; padding: 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: background 0.15s; cursor: pointer; border: none; }
+.btn-primary-sm { background: #1e3a8a; color: white; }
+.btn-primary-sm:hover { background: #172554; }
+.btn-outline { background: white; border: 1px solid #e2e8f0; color: #475569; }
+.btn-outline:hover { background: #f8fafc; }
+
+.side-panel { position: sticky; top: 16px; }
+.side-panel h3 { font-size: 16px; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.side-panel .sub { font-size: 11.5px; color: #94a3b8; margin-bottom: 16px; }
+.info-row { background: #f8fafc; padding: 10px 14px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.info-row-left { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; font-weight: 500; }
+.info-row .value { font-weight: 700; color: #1e3a8a; font-size: 13px; }
+.info-row .value-small { font-weight: 600; color: #334155; font-size: 11.5px; text-align: right; max-width: 140px; }
+.mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.mini-stat { padding: 10px 12px; border-radius: 10px; }
+.mini-stat.blue { background: #eff6ff; }
+.mini-stat.green { background: #ecfdf5; }
+.mini-stat .label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+.mini-stat .v { font-weight: 700; color: #1e3a8a; font-size: 13.5px; margin-top: 2px; }
+.shortlist-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+.shortlist-section .head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.shortlist-section .head-text { font-weight: 600; color: #1e3a8a; font-size: 13.5px; }
+.shortlist-section p { font-size: 11.5px; color: #64748b; }
+.shortlist-btn { margin-top: 12px; width: 100%; padding: 8px; border: 1px solid #e2e8f0; background: white; border-radius: 8px; font-size: 11.5px; font-weight: 500; color: #475569; cursor: pointer; }
+.shortlist-btn:hover { background: #f8fafc; }
+
+.empty { background: white; border-radius: 16px; border: 1px solid #f1f5f9; padding: 48px; text-align: center; color: #64748b; }
+.empty-icon { color: #cbd5e1; margin-bottom: 12px; }
+
+.res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .res-grid { grid-template-columns: 1fr; } }
+.res-card { background: white; border-radius: 14px; border: 1px solid #f1f5f9; padding: 24px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.res-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(30, 58, 138, 0.08); }
+.res-icon { color: #1d4ed8; margin-bottom: 12px; }
+.res-title { font-weight: 700; color: #1e3a8a; }
+.res-desc { font-size: 11.5px; color: #475569; margin-top: 4px; }
+
+.about-wrap { max-width: 760px; }
+.about-body { padding: 32px; }
+.about-body > p { color: #334155; line-height: 1.7; margin-bottom: 20px; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+@media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+.about-block { padding: 20px; border-radius: 12px; }
+.about-block.blue { background: #eff6ff; }
+.about-block.cyan { background: #ecfeff; }
+.about-block h4 { font-weight: 700; color: #1e3a8a; margin-bottom: 8px; }
+.about-block p { font-size: 13px; color: #475569; line-height: 1.5; }
+.about-footer { padding-top: 16px; border-top: 1px solid #f1f5f9; font-size: 11.5px; color: #94a3b8; margin-top: 24px; }
+
+h1.page-title { font-size: 28px; font-weight: 800; color: #1e3a8a; margin-bottom: 6px; }
+.page-sub { color: #64748b; margin-bottom: 32px; }
+
+svg.icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.icon-sm { width: 12px; height: 12px; }
+svg.icon-lg { width: 20px; height: 20px; }
+svg.icon-xl { width: 28px; height: 28px; }
+svg.icon-xxl { width: 48px; height: 48px; }
+
+/* ============= MODAL ============= */
+.modal-backdrop {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: white;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+  animation: slideUp 0.25s ease;
+}
+.modal.wide { max-width: 800px; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { font-size: 18px; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 10px; }
+.modal-close { padding: 6px; border-radius: 6px; color: #64748b; cursor: pointer; }
+.modal-close:hover { background: #f1f5f9; color: #0f172a; }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 10px; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+.form-input, .form-textarea {
+  width: 100%; padding: 10px 14px;
+  border-radius: 10px; border: 1px solid #e2e8f0;
+  font-size: 13.5px; background: white;
+  transition: border 0.15s, box-shadow 0.15s;
+}
+.form-input:focus, .form-textarea:focus { border-color: #1e40af; box-shadow: 0 0 0 3px #dbeafe; }
+.form-textarea { resize: vertical; min-height: 100px; }
+
+/* ============= TOAST ============= */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  z-index: 1100; display: flex; flex-direction: column; gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #1e40af;
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  display: flex; align-items: center; gap: 10px;
+  min-width: 280px; max-width: 400px;
+  animation: slideInRight 0.25s ease;
+  pointer-events: auto;
+}
+.toast.success { border-left-color: #10b981; }
+.toast.success .toast-icon { color: #10b981; }
+.toast.info { border-left-color: #3b82f6; }
+.toast.info .toast-icon { color: #3b82f6; }
+.toast.warning { border-left-color: #f59e0b; }
+.toast.warning .toast-icon { color: #f59e0b; }
+.toast.fade-out { animation: slideOutRight 0.25s ease forwards; }
+@keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(110%); opacity: 0; } }
+.toast-text { font-size: 13.5px; color: #0f172a; }
+.toast-text .title { font-weight: 600; color: #1e3a8a; }
+.toast-text .desc { color: #64748b; font-size: 12px; margin-top: 2px; }
+
+/* ============= COMPANY DETAIL PAGE ============= */
+.detail-header {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  padding: 36px 32px;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #1d4ed8; font-size: 13px; font-weight: 500;
+  margin-bottom: 16px; cursor: pointer;
+  padding: 6px 12px; border-radius: 8px; background: white;
+  border: 1px solid #dbeafe;
+}
+.back-btn:hover { background: #eff6ff; }
+.detail-hero { display: flex; gap: 20px; align-items: flex-start; }
+.detail-logo {
+  width: 96px; height: 96px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 800; font-size: 32px;
+  flex-shrink: 0; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+.detail-info h1 { font-size: 28px; color: #1e3a8a; font-weight: 800; margin-bottom: 4px; }
+.detail-sector { color: #475569; font-size: 15px; margin-bottom: 12px; }
+.detail-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #475569; }
+.detail-meta .meta-item { display: flex; align-items: center; gap: 6px; }
+
+.detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+@media (max-width: 1000px) { .detail-grid { grid-template-columns: 1fr; } }
+.detail-section h3 { font-size: 16px; font-weight: 700; color: #1e3a8a; margin-bottom: 12px; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.product-item { background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid #f1f5f9; }
+.product-item .name { font-weight: 600; color: #1e3a8a; font-size: 13px; }
+.product-item .hs { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+.cert-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.cert { background: #ecfdf5; color: #065f46; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+
+.export-markets { display: flex; flex-wrap: wrap; gap: 6px; }
+.market-pill { background: #eff6ff; color: #1e40af; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
+
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: #dbeafe; }
+.timeline-item { position: relative; padding-bottom: 16px; }
+.timeline-item::before {
+  content: ''; position: absolute; left: -22px; top: 4px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #1e40af; border: 3px solid #dbeafe;
+}
+.timeline-item .year { font-size: 11px; color: #64748b; font-weight: 600; }
+.timeline-item .text { font-size: 13px; color: #0f172a; }
+
+/* Calc info modal styled box */
+.calc-info-box { background: #eff6ff; border-radius: 12px; padding: 16px; margin-top: 12px; font-size: 13px; color: #1e40af; line-height: 1.6; }
+.calc-info-formula { background: white; padding: 12px; border-radius: 8px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 12px; color: #1e3a8a; }
+
+/* Pulse animation for active filter */
+.pulse-once { animation: pulseScale 0.4s ease; }
+@keyframes pulseScale { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo-wrap" onclick="navigate('dashboard')">
+      <div class="logo-icon"><img src="logo2.jpg" alt="TradeBridge"></div>
+      <div>
+        <img src="yazı.jpg" alt="TradeBridge" class="logo-text-img">
+        <div class="logo-sub">İzmir Ticaret Odası</div>
+      </div>
+    </div>
+
+    <div class="mode-switch" id="modeSwitch">
+      <button class="mode-btn active-mode" id="modeBtnIzmir" onclick="switchMode('izmir')">İzmir İhracatçıları</button>
+      <button class="mode-btn" id="modeBtnGlobal" onclick="switchMode('global')">Global İthalatçılar</button>
+    </div>
+
+    <nav class="nav" id="sidebarNav">
+      <div class="nav-section">Ana Menü</div>
+      <div class="nav-item" data-page="dashboard" onclick="navigate('dashboard')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Kontrol Paneli
+      </div>
+      <div class="nav-item active" data-page="exporter" onclick="navigate('exporter')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Pazar Arama
+      </div>
+      <div class="nav-item" data-page="productsearch" onclick="navigate('productsearch')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0"/></svg>
+        Ürün Arama
+      </div>
+      <div class="nav-item" data-page="reports" onclick="navigate('reports')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Raporlarım
+      </div>
+      <div class="nav-item" data-page="saved" onclick="navigate('saved')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        Kayıtlı Pazarlar
+      </div>
+
+      <div class="nav-section">İhracatçılar İçin</div>
+      <div class="nav-item" data-page="exporter" onclick="navigate('exporter')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
+        İzmirli İhracatçılar
+      </div>
+
+      <div class="nav-section">Global</div>
+      <div class="nav-item" data-page="importer" onclick="navigate('importer')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Global İthalatçılar
+      </div>
+
+      <div class="nav-section">Araçlar</div>
+      <div class="nav-item" data-page="recommended" onclick="navigate('recommended')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Önerilen Pazarlar
+      </div>
+      <div class="nav-item" data-page="risk" onclick="navigate('risk')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Risk Göstergesi
+      </div>
+      <div class="nav-item" data-page="agreements" onclick="navigate('agreements')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg>
+        Ticaret Anlaşmaları
+      </div>
+      <div class="nav-item" data-page="resources" onclick="navigate('resources')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Kaynaklar
+      </div>
+      <div class="nav-item" data-page="settings" onclick="navigate('settings')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Ayarlar
+      </div>
+      <div class="nav-item" data-page="about" onclick="navigate('about')">
+        <svg class="icon nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Hakkında
+      </div>
+    </nav>
+
+    <div class="izto-badge" onclick="navigate('about')" title="İzmir Ticaret Odası - Kuruluş 1885">
+      <img src="logo.jpeg" alt="İzmir Ticaret Odası">
+      <div class="izto-label">İzmir Ticaret Odası</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <button class="topbar-btn" onclick="toggleDropdown('langDropdown')">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="langLabel">TR</span>
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button class="topbar-btn" onclick="toggleDropdown('userDropdown')">
+        <div class="avatar"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <span id="userLabel">İzmir İhracatçısı</span>
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      <div class="dropdown" id="langDropdown" style="right: 150px">
+        <div class="dropdown-item active" onclick="setLang('TR', 'Türkçe')">🇹🇷 Türkçe</div>
+        <div class="dropdown-item" onclick="setLang('EN', 'English')">🇬🇧 English</div>
+        <div class="dropdown-item" onclick="setLang('DE', 'Deutsch')">🇩🇪 Deutsch</div>
+        <div class="dropdown-item" onclick="setLang('AR', 'العربية')">🇸🇦 العربية</div>
+      </div>
+      <div class="dropdown" id="userDropdown">
+        <div class="dropdown-item" onclick="switchUserMode('exporter')">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/></svg>
+          İhracatçı Görünümü
+        </div>
+        <div class="dropdown-item" onclick="switchUserMode('importer')">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          İthalatçı Görünümü
+        </div>
+        <div style="height:1px; background:#f1f5f9; margin:4px 0"></div>
+        <div class="dropdown-item" onclick="closeDropdowns(); navigate('settings')">⚙️ Ayarlar</div>
+        <div class="dropdown-item" onclick="closeDropdowns(); showToast('Çıkış yapıldı (demo)', 'info'); setTimeout(()=>navigate('dashboard'),800)">🚪 Çıkış Yap</div>
+      </div>
+    </div>
+
+    <!-- ============ EXPORTER PAGE ============ -->
+    <section id="page-exporter" class="page active">
+      <div class="hero">
+        <div class="hero-img"></div>
+        <div class="hero-bg"></div>
+        <h1>İzmir'den Dünyaya</h1>
+        <p>İşletmeniz için yüksek potansiyelli ihracat pazarlarını keşfedin.</p>
+      </div>
+      <div class="content">
+
+        <div class="card search-card">
+          <div class="tabs" id="searchTabs">
+            <button class="tab active" data-tab="product">Ürüne Göre Ara</button>
+            <button class="tab" data-tab="hs">HS/GTİP Koduna Göre</button>
+            <button class="tab" data-tab="sector">Sektöre Göre Ara</button>
+          </div>
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input id="searchInput" type="text" class="search-input" placeholder="Ürün adı, anahtar kelime veya HS/GTİP kodu ile arayın…">
+            </div>
+            <select id="sectorSelect" class="select"><option>Tüm Sektörler</option></select>
+            <select id="countrySelect" class="select"><option>Tüm Ülkeler</option></select>
+            <button class="btn-primary" onclick="performSearch()">Ara</button>
+          </div>
+        </div>
+
+        <div class="grid-4" id="statCards"></div>
+
+        <div class="grid-12">
+          <div class="col-3">
+            <div class="card">
+              <div class="filter-header">
+                <h3>Filtreler</h3>
+                <button class="clear-btn" onclick="clearFilters()">Temizle</button>
+              </div>
+              <div class="filter-block">
+                <label class="filter-label">Sektör</label>
+                <select class="filter-input" id="filterSector" onchange="applyFilters()">
+                  <option>Otomotiv</option>
+                  <option>Tekstil & Giyim</option>
+                  <option>Gıda & İçecek</option>
+                </select>
+              </div>
+              <div class="filter-block">
+                <label class="filter-label">Ürün</label>
+                <select class="filter-input" id="filterProduct" onchange="applyFilters()">
+                  <option value="8708.70">Alaşım Jantlar</option>
+                  <option value="6109.10">Pamuklu Tişörtler</option>
+                  <option value="0805.10">Taze Portakal</option>
+                </select>
+              </div>
+              <div class="filter-block">
+                <label class="filter-label">HS/GTİP Kodu</label>
+                <select class="filter-input" id="filterHs">
+                  <option>8708.70</option>
+                  <option>6109.10</option>
+                  <option>0805.10</option>
+                </select>
+              </div>
+              <div class="filter-block">
+                <label class="filter-label">İthalatçı Ülke</label>
+                <select class="filter-input" id="filterCountry">
+                  <option value="">Tüm Ülkeler</option>
+                </select>
+              </div>
+              <button class="btn-primary btn-block" style="margin-top:8px" onclick="applyFilters()">Filtreleri Uygula</button>
+              <button class="btn-secondary btn-block" style="margin-top:8px; justify-content:center" onclick="saveCurrentSearch()">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                Aramayı Kaydet
+              </button>
+            </div>
+          </div>
+
+          <div class="col-9">
+            <div class="card">
+              <div class="table-head">
+                <div>
+                  <h3>Ürününüz İçin En Potansiyelli İhracat Pazarları
+                    <svg class="icon icon-sm" style="color:#cbd5e1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  </h3>
+                  <div class="desc">Pazarlar ihracat potansiyeline göre sıralanmıştır. Detay için satıra tıklayın.</div>
+                </div>
+                <div class="table-actions">
+                  <button class="calc-link" onclick="showCalcInfo()">Nasıl hesaplanıyor?
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  </button>
+                  <button class="btn-secondary" onclick="exportData()">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Dışa Aktar
+                  </button>
+                </div>
+              </div>
+              <div class="market-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Sıra</th>
+                      <th>Ülke</th>
+                      <th>İthalat Talebi <span class="sub">(Yıllık)</span></th>
+                      <th>Türkiye Payı <span class="sub">(%)</span></th>
+                      <th>İhracat Potansiyeli <span class="sub">(Yıllık)</span></th>
+                      <th>Gümrük <span class="sub">(Ort.)</span></th>
+                      <th>STA Durumu</th>
+                      <th>Puan <span class="sub">(/100)</span></th>
+                      <th>Risk Seviyesi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="marketsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="feature-card blue" onclick="document.getElementById('searchInput').focus(); showToast('Pazar bulmak için yukarıdaki arama çubuğunu kullanın', 'info')">
+            <div class="fc-top">
+              <div class="fc-icon blue"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+              <svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="fc-title">Pazar Arama</div>
+            <div class="fc-desc">Ürününüz için yüksek ihracat potansiyeli olan ülkeleri bulun.</div>
+          </div>
+          <div class="feature-card green" onclick="showMarketInsights()">
+            <div class="fc-top">
+              <div class="fc-icon green"><svg class="icon icon-lg" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div>
+              <svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="fc-title">Pazar Analizleri</div>
+            <div class="fc-desc">İthalat talebi, pazar payı, gümrük ve STA bilgilerine erişin.</div>
+          </div>
+          <div class="feature-card amber" onclick="navigate('recommended')">
+            <div class="fc-top">
+              <div class="fc-icon amber"><svg class="icon icon-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="fc-title">Önerilen Pazarlar</div>
+            <div class="fc-desc">Potansiyel puanına göre en iyi pazar önerilerini alın.</div>
+          </div>
+          <div class="feature-card purple" onclick="navigate('risk')">
+            <div class="fc-top">
+              <div class="fc-icon purple"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+              <svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="fc-title">Risk Göstergesi</div>
+            <div class="fc-desc">Basit risk göstergesi ile ülke risk seviyelerini değerlendirin.</div>
+          </div>
+        </div>
+
+        <div class="source">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          Kaynak: Ticaret Bakanlığı, Trade Map, TÜİK
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ IMPORTER PAGE ============ -->
+    <section id="page-importer" class="page">
+      <div class="hero">
+        <div class="hero-img global-bg"></div>
+        <div class="hero-bg"></div>
+        <h1>İzmirli İhracatçıları Keşfedin</h1>
+        <p>İthalat ihtiyaçlarınız için doğrulanmış İZTO üyesi tedarikçileri bulun.</p>
+      </div>
+      <div class="content">
+
+        <div class="card search-card">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input id="importerSearch" type="text" class="search-input" placeholder="Firma adı, ürün, sektör veya HS/GTİP kodu ile arayın…" oninput="renderCompanies()">
+            </div>
+            <select id="importerSector" class="select" onchange="renderCompanies()"><option value="">Tüm Sektörler</option></select>
+            <button class="btn-primary" onclick="showToast('Arama uygulandı', 'success')">Ara</button>
+          </div>
+        </div>
+
+        <div class="importer-grid">
+          <div>
+            <div class="companies-list-header">
+              <h3>İZTO Üyesi İhracatçılar</h3>
+              <span id="companyCount" style="font-size:12px;color:#64748b"></span>
+            </div>
+            <div id="companiesGrid" class="companies-grid"></div>
+          </div>
+
+          <div class="card side-panel">
+            <h3>
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              Ülke Ticaret Bilgisi
+            </h3>
+            <div class="sub">Gümrük, STA ve KDV bilgileri</div>
+            <select id="countryInfoSelect" class="filter-input" style="margin-bottom:16px" onchange="renderCountryInfo()">
+              <option>Almanya</option>
+            </select>
+            <div id="countryInfoPanel"></div>
+
+            <div class="shortlist-section">
+              <div class="head">
+                <svg class="icon" style="color:#1d4ed8" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span class="head-text">Kısa Listem</span>
+              </div>
+              <p>Firmaları karşılaştırmak ve iletişime geçmek için kaydedin.</p>
+              <button class="shortlist-btn" onclick="showShortlist()">Kayıtlıları Gör (<span id="shortlistCountInline">0</span>)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPANY DETAIL PAGE ============ -->
+    <section id="page-company-detail" class="page">
+      <div class="detail-header">
+        <button class="back-btn" onclick="navigate('importer')">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          İhracatçılara Dön
+        </button>
+        <div id="companyDetailContent"></div>
+      </div>
+      <div class="content">
+        <div id="companyDetailBody"></div>
+      </div>
+    </section>
+
+    <!-- ============ RECOMMENDED ============ -->
+    <section id="page-recommended" class="page">
+      <div class="hero">
+        <div class="hero-img"></div>
+        <div class="hero-bg"></div>
+        <h1>Önerilen Pazarlar</h1>
+        <p>Potansiyel puanına dayalı veri odaklı pazar önerileri.</p>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="table-head">
+            <div>
+              <h3>Yapay Zeka Destekli Öneriler</h3>
+              <div class="desc">Detay için satıra tıklayın.</div>
+            </div>
+            <button class="btn-secondary" onclick="exportData()">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export
+            </button>
+          </div>
+          <div class="market-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ürün</th>
+                  <th>HS Kodu</th>
+                  <th>En Önerilen Pazar</th>
+                  <th>Potansiyel Puanı</th>
+                  <th>Büyüme (YoY)</th>
+                </tr>
+              </thead>
+              <tbody id="recommendedTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RISK ============ -->
+    <section id="page-risk" class="page">
+      <div class="hero">
+        <div class="hero-img"></div>
+        <div class="hero-bg"></div>
+        <h1>Ülke Risk Göstergesi</h1>
+        <p>Ülkelerdeki siyasi, ekonomik ve ödeme risklerini değerlendirin.</p>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="market-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ülke</th>
+                  <th>Siyasi Risk</th>
+                  <th>Ekonomik Risk</th>
+                  <th>Ödeme Riski</th>
+                  <th>Genel</th>
+                </tr>
+              </thead>
+              <tbody id="riskTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AGREEMENTS ============ -->
+    <section id="page-agreements" class="page">
+      <div class="hero">
+        <div class="hero-img"></div>
+        <div class="hero-bg"></div>
+        <h1>Türkiye'nin Ticaret Anlaşmaları</h1>
+        <p>STA'lar, gümrük birlikleri ve tercihli ticaret anlaşmaları.</p>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="market-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ülke / Bölge</th>
+                  <th>Anlaşma Türü</th>
+                  <th>Yürürlük Tarihi</th>
+                  <th>Kapsam</th>
+                  <th>Fayda</th>
+                </tr>
+              </thead>
+              <tbody id="agreementsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section id="page-reports" class="page">
+      <div class="content">
+        <h1 class="page-title">Raporlarım</h1>
+        <p class="page-sub">Oluşturduğunuz raporlar burada görünecektir.</p>
+        <div id="reportsContent"></div>
+      </div>
+    </section>
+
+    <!-- ============ SAVED ============ -->
+    <section id="page-saved" class="page">
+      <div class="content">
+        <h1 class="page-title">Kayıtlı Pazarlar</h1>
+        <p class="page-sub">Daha sonra incelemek için kaydettiğiniz pazarlar.</p>
+        <div id="savedContent"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESOURCES ============ -->
+    <section id="page-resources" class="page">
+      <div class="content">
+        <h1 class="page-title">Kaynaklar</h1>
+        <p class="page-sub">Kılavuzlar, yönetmelikler ve referans materyalleri.</p>
+        <div class="res-grid">
+          <div class="res-card" onclick="showResource('handbook')">
+            <svg class="icon icon-xl res-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <div class="res-title">İhracat El Kitabı</div>
+            <div class="res-desc">Yeni ihracatçılar için adım adım kılavuz.</div>
+          </div>
+          <div class="res-card" onclick="showResource('customs')">
+            <svg class="icon icon-xl res-icon" viewBox="0 0 24 24"><path d="M21 7V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v0a3 3 0 0 0 3 3h15a1 1 0 0 1 1 1v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6"/></svg>
+            <div class="res-title">Gümrük Mevzuatı</div>
+            <div class="res-desc">Ülkelere özel gümrük gereksinimleri.</div>
+          </div>
+          <div class="res-card" onclick="showResource('training')">
+            <svg class="icon icon-xl res-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5a6 3 0 0 0 12 0v-5"/></svg>
+            <div class="res-title">Eğitim Programları</div>
+            <div class="res-desc">İZTO liderliğinde ihracat eğitimleri ve atölyeler.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="page-dashboard" class="page">
+      <div class="hero">
+        <div class="hero-img"></div>
+        <div class="hero-bg"></div>
+        <h1>TradeBridge Kontrol Paneli</h1>
+        <p>Platform aktivitesi ve temel ticaret metrikleri.</p>
+      </div>
+      <div class="content">
+        <div class="grid-4" style="margin-bottom:24px">
+          <div class="card stat-card">
+            <div class="stat-icon blue"><svg class="icon icon-xl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg></div>
+            <div><div class="stat-label">Aktif Pazarlar</div><div class="stat-value">184</div><div class="stat-sub">takip edilen ülke</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon green"><svg class="icon icon-xl" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div><div class="stat-label">İZTO Üye Firmalar</div><div class="stat-value">12</div><div class="stat-sub">kayıtlı ihracatçı</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon purple"><svg class="icon icon-xl" viewBox="0 0 24 24"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0"/></svg></div>
+            <div><div class="stat-label">Listelenen Ürünler</div><div class="stat-value">36</div><div class="stat-sub">10 sektör genelinde</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon amber"><svg class="icon icon-xl" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            <div><div class="stat-label">Ticaret Anlaşmaları</div><div class="stat-value">9</div><div class="stat-sub">aktif STA</div></div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-9">
+            <div class="card" style="margin-bottom:24px">
+              <h3 style="font-size:17px; font-weight:700; color:#1e3a8a; margin-bottom:16px">Son Platform Aktivitesi</h3>
+              <div class="market-table">
+                <table>
+                  <thead><tr><th>Aktivite</th><th>Detay</th><th>Tarih</th><th>Durum</th></tr></thead>
+                  <tbody>
+                    <tr><td style="font-weight:500">Pazar araması yapıldı</td><td>Alaşım Jantlar - 8708.70</td><td style="color:#64748b">Bugün</td><td><span class="badge low">Tamamlandı</span></td></tr>
+                    <tr><td style="font-weight:500">Firma profili görüntülendi</td><td>Ege Otomotiv Endüstri</td><td style="color:#64748b">Bugün</td><td><span class="badge low">Tamamlandı</span></td></tr>
+                    <tr><td style="font-weight:500">Talep gönderildi</td><td>Ege Tekstil A.Ş.</td><td style="color:#64748b">Dün</td><td><span class="badge medium">Bekliyor</span></td></tr>
+                    <tr><td style="font-weight:500">Rapor oluşturuldu</td><td>Pamuklu Tişört - Almanya</td><td style="color:#64748b">2 gün önce</td><td><span class="badge low">İndirildi</span></td></tr>
+                    <tr><td style="font-weight:500">Pazar kaydedildi</td><td>Taze Portakal - Rusya</td><td style="color:#64748b">3 gün önce</td><td><span class="badge low">Kaydedildi</span></td></tr>
+                    <tr><td style="font-weight:500">Yeni firma kaydı</td><td>Smyrna Elektronik</td><td style="color:#64748b">1 hafta önce</td><td><span class="badge low">Aktif</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="grid-4" style="grid-template-columns: repeat(2, 1fr)">
+              <div class="feature-card blue" onclick="navigate('exporter')">
+                <div class="fc-top"><div class="fc-icon blue"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+                <div class="fc-title">Pazar Arama</div>
+                <div class="fc-desc">Ürün, HS kodu veya sektöre göre ihracat pazarlarını arayın.</div>
+              </div>
+              <div class="feature-card green" onclick="navigate('importer')">
+                <div class="fc-top"><div class="fc-icon green"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div><svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+                <div class="fc-title">İhracatçı Bul</div>
+                <div class="fc-desc">İZTO üyesi firmaları inceleyin ve tedarikçilerle bağlantı kurun.</div>
+              </div>
+              <div class="feature-card amber" onclick="navigate('recommended')">
+                <div class="fc-top"><div class="fc-icon amber"><svg class="icon icon-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+                <div class="fc-title">Öneriler</div>
+                <div class="fc-desc">Ürünleriniz için yapay zeka destekli pazar önerileri.</div>
+              </div>
+              <div class="feature-card purple" onclick="navigate('risk')">
+                <div class="fc-top"><div class="fc-icon purple"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><svg class="icon" style="color:#94a3b8" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+                <div class="fc-title">Risk Analizi</div>
+                <div class="fc-desc">Daha güvenli ticaret kararları için ülke risk profilleri.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="card" style="margin-bottom:16px">
+              <h3 style="font-size:15px; font-weight:700; color:#1e3a8a; margin-bottom:12px">Önde Gelen Sektörler</h3>
+              <div style="display:flex; flex-direction:column; gap:8px">
+                <div class="info-row"><div class="info-row-left">Otomotiv</div><span class="value">$1.84B</span></div>
+                <div class="info-row"><div class="info-row-left">Tekstil</div><span class="value">$2.31B</span></div>
+                <div class="info-row"><div class="info-row-left">Gıda</div><span class="value">$890M</span></div>
+                <div class="info-row"><div class="info-row-left">Makine</div><span class="value">$720M</span></div>
+                <div class="info-row"><div class="info-row-left">Kimya</div><span class="value">$540M</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:15px; font-weight:700; color:#1e3a8a; margin-bottom:12px">Hızlı Erişim</h3>
+              <div style="display:flex; flex-direction:column; gap:6px">
+                <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="navigate('exporter')">Pazar Arama</button>
+                <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="navigate('importer')">İhracatçı Bul</button>
+                <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="navigate('agreements')">Ticaret Anlaşmaları</button>
+                <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="navigate('resources')">Kaynaklar</button>
+                <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="navigate('settings')">Ayarlar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCT SEARCH ============ -->
+    <section id="page-productsearch" class="page">
+      <div class="hero">
+        <div class="hero-img"></div>
+        <div class="hero-bg"></div>
+        <h1>Ürün Arama</h1>
+        <p>Ürünleri ada, HS koduna göre bulun veya kategoriye göre göz atın.</p>
+      </div>
+      <div class="content">
+        <div class="card search-card">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input id="productSearchInput" type="text" class="search-input" placeholder="Ürün adı veya HS/GTİP kodu ile arayın...">
+            </div>
+            <button class="btn-primary" onclick="performProductSearch()">Ara</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:24px">
+          <h3 style="font-size:17px; font-weight:700; color:#1e3a8a; margin-bottom:4px">Ürün Kataloğu</h3>
+          <div class="desc" style="color:#94a3b8; font-size:12px; margin-bottom:16px">İhracat pazar analizini görmek için ürüne tıklayın.</div>
+          <div class="market-table">
+            <table>
+              <thead><tr><th>Ürün</th><th>HS/GTİP Kodu</th><th>Sektör</th><th>En İyi Pazar</th><th>İhracat Potansiyeli</th><th>Pazarlar</th></tr></thead>
+              <tbody id="productCatalogTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <h3 style="font-size:17px; font-weight:700; color:#1e3a8a; margin-bottom:16px">Sektöre Göre Göz At</h3>
+        <div class="grid-4" style="grid-template-columns: repeat(5, 1fr)">
+          <div class="feature-card blue" onclick="navigate('exporter'); document.getElementById('filterSector').value='Otomotiv'; applyFilters()">
+            <div class="fc-icon blue" style="margin-bottom:8px"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2"/><path d="M5 17h8m2 0h2"/></svg></div>
+            <div class="fc-title" style="font-size:12px">Otomotiv</div>
+          </div>
+          <div class="feature-card green" onclick="navigate('exporter'); document.getElementById('filterSector').value='Tekstil & Giyim'; applyFilters()">
+            <div class="fc-icon green" style="margin-bottom:8px"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46a2 2 0 0 0-1.34 1.88v14.32a2 2 0 0 0 2 2h15.44a2 2 0 0 0 2-2V5.34a2 2 0 0 0-1.34-1.88z"/></svg></div>
+            <div class="fc-title" style="font-size:12px">Tekstil</div>
+          </div>
+          <div class="feature-card amber" onclick="navigate('exporter'); document.getElementById('filterSector').value='Gıda & İçecek'; applyFilters()">
+            <div class="fc-icon amber" style="margin-bottom:8px"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div>
+            <div class="fc-title" style="font-size:12px">Gıda</div>
+          </div>
+          <div class="feature-card purple" onclick="showToast('Makine ürünleri - 15 adet', 'info')">
+            <div class="fc-icon purple" style="margin-bottom:8px"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06"/></svg></div>
+            <div class="fc-title" style="font-size:12px">Makine</div>
+          </div>
+          <div class="feature-card blue" onclick="showToast('Kimya ürünleri - 8 adet', 'info')">
+            <div class="fc-icon blue" style="margin-bottom:8px"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/></svg></div>
+            <div class="fc-title" style="font-size:12px">Kimya</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="page-settings" class="page">
+      <div class="content">
+        <h1 class="page-title">Ayarlar</h1>
+        <p class="page-sub">TradeBridge tercihlerinizi yapılandırın.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:900px">
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:700; color:#1e3a8a; margin-bottom:16px">Profil Ayarları</h3>
+            <div class="form-group">
+              <label class="form-label">Görünen Ad</label>
+              <input class="form-input" value="İzmir İhracatçısı" id="settingsName">
+            </div>
+            <div class="form-group">
+              <label class="form-label">E-posta</label>
+              <input class="form-input" value="exporter@izto.org.tr" id="settingsEmail">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Firma</label>
+              <input class="form-input" value="Örnek Şirket Ltd." id="settingsCompany">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rol</label>
+              <select class="form-input" id="settingsRole">
+                <option selected>İhracatçı</option>
+                <option>İthalatçı</option>
+                <option>Ticaret Danışmanı</option>
+                <option>Araştırmacı</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="showToast('Profil güncellendi', 'success')">Profili Kaydet</button>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:700; color:#1e3a8a; margin-bottom:16px">Tercihler</h3>
+            <div class="form-group">
+              <label class="form-label">Dil</label>
+              <select class="form-input" id="settingsLang">
+                <option selected>Türkçe</option>
+                <option>English</option>
+                <option>Deutsch</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Varsayılan Görünüm</label>
+              <select class="form-input" id="settingsView">
+                <option selected>İhracatçı (Pazar Arama)</option>
+                <option>İthalatçı (Firma Bul)</option>
+                <option>Kontrol Paneli</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Para Birimi</label>
+              <select class="form-input">
+                <option selected>USD ($)</option>
+                <option>EUR</option>
+                <option>TRY</option>
+                <option>GBP</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">E-posta Bildirimleri</label>
+              <select class="form-input">
+                <option selected>Açık</option>
+                <option>Kapalı</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="showToast('Tercihler kaydedildi', 'success')">Tercihleri Kaydet</button>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:700; color:#1e3a8a; margin-bottom:16px">Veri ve Gizlilik</h3>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="exportData(); showToast('Veriler dışa aktarılıyor...', 'info')">Verilerimi Dışa Aktar</button>
+              <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="showToast('Arama geçmişi temizlendi', 'success')">Arama Geçmişini Temizle</button>
+              <button class="btn-secondary btn-block" style="justify-content:flex-start" onclick="STATE.shortlist.clear(); STATE.savedSearches=[]; updateSavedBadge(); showToast('Tüm kayıtlar temizlendi', 'info')">Kayıtlı Öğeleri Temizle</button>
+              <button class="btn-secondary btn-block" style="justify-content:flex-start; color:#ef4444" onclick="showToast('Hesap silme talebi gönderildi (demo)', 'warning')">Hesabı Sil</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:700; color:#1e3a8a; margin-bottom:16px">Hakkında</h3>
+            <div style="font-size:13px; color:#475569; line-height:2">
+              <div><strong>Platform:</strong> TradeBridge v1.0</div>
+              <div><strong>Geliştiren:</strong> İzmir Ticaret Odası</div>
+              <div><strong>Proje:</strong> BUS 495 Staj</div>
+              <div><strong>Veri Kaynakları:</strong> Ticaret Bakanlığı, Trade Map, TÜİK</div>
+              <div><strong>İletişim:</strong> info@izto.org.tr</div>
+              <div><strong>Durum:</strong> <span class="badge low">Prototip</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="page-about" class="page">
+      <div class="content about-wrap">
+        <h1 class="page-title">TradeBridge Hakkında</h1>
+        <p class="page-sub">İzmir Ticaret Odası tarafından geliştirilen platform.</p>
+        <div class="card about-body">
+          <p>TradeBridge, <strong>İzmir merkezli ihracatçıları</strong> sektör ve ülke bazında pazar keşfi yaparak güçlendiren, potansiyel ortaklar, gümrük tarifeleri, riskler ve fırsatlar hakkında detaylı bilgiler sunan — aynı zamanda <strong>uluslararası alıcıları</strong> İzmir'in iş ekosistemi ile buluşturan web tabanlı bir platformdur.</p>
+          <div class="about-grid">
+            <div class="about-block blue">
+              <h4>İzmirli İhracatçılar İçin</h4>
+              <p>Sektöre göre hedef pazarları arayın, ülkelere özel verilere, gümrük tarifelerine, risklere ve potansiyel ortaklara erişin.</p>
+            </div>
+            <div class="about-block cyan">
+              <h4>Global İthalatçılar İçin</h4>
+              <p>İzmir merkezli ihracatçıları keşfedin, ürünleri inceleyin ve potansiyel tedarikçilerle iletişime geçin.</p>
+            </div>
+          </div>
+          <div class="about-footer">Veri kaynakları: Ticaret Bakanlığı · Trade Map · TÜİK</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL CONTAINER ============ -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================
+// TradeBridge — Mock Data
+// Tüm veriler buradadır. Gerçek API yok.
+// ============================================
+
+const SECTORS = [
+  "Otomotiv",
+  "Tekstil & Giyim",
+  "Gıda & İçecek",
+  "Makine",
+  "Kimya",
+  "Elektronik",
+  "Mobilya",
+  "İnşaat Malzemeleri",
+  "Tarım",
+  "Plastik & Kauçuk"
+];
+
+const COUNTRIES = [
+  { code: "IN", name: "Hindistan", flag: "🇮🇳" },
+  { code: "VN", name: "Vietnam", flag: "🇻🇳" },
+  { code: "ID", name: "Endonezya", flag: "🇮🇩" },
+  { code: "MX", name: "Meksika", flag: "🇲🇽" },
+  { code: "EG", name: "Mısır", flag: "🇪🇬" },
+  { code: "PH", name: "Filipinler", flag: "🇵🇭" },
+  { code: "CO", name: "Kolombiya", flag: "🇨🇴" },
+  { code: "DE", name: "Almanya", flag: "🇩🇪" },
+  { code: "US", name: "ABD", flag: "🇺🇸" },
+  { code: "GB", name: "İngiltere", flag: "🇬🇧" },
+  { code: "FR", name: "Fransa", flag: "🇫🇷" },
+  { code: "IT", name: "İtalya", flag: "🇮🇹" },
+  { code: "ES", name: "İspanya", flag: "🇪🇸" },
+  { code: "NL", name: "Hollanda", flag: "🇳🇱" },
+  { code: "BR", name: "Brezilya", flag: "🇧🇷" },
+  { code: "JP", name: "Japonya", flag: "🇯🇵" },
+  { code: "AE", name: "BAE", flag: "🇦🇪" },
+  { code: "SA", name: "Suudi Arabistan", flag: "🇸🇦" }
+];
+
+// ============================================
+// EXPORTER SIDE — Market Potential Data
+// "Wheel Rims (Alloy) — HS 8708.70" örnek ürünü için
+// ============================================
+
+const EXPORTER_MARKETS = {
+  "8708.70": {
+    productName: "Alaşım Jantlar",
+    sector: "Otomotiv",
+    summary: {
+      totalImportingCountries: 127,
+      highPotentialMarkets: 38,
+      averageTariff: "%5,4",
+      totalExportPotential: "$1,84 Milyar"
+    },
+    markets: [
+      { rank: 1, country: "Hindistan",     flag: "🇮🇳", importDemand: 620.4, turkeyShare: 1.2, exportPotential: 125.6, tariff: 7.6, fta: "Evet", score: 92, risk: "Düşük" },
+      { rank: 2, country: "Vietnam",       flag: "🇻🇳", importDemand: 501.8, turkeyShare: 0.9, exportPotential: 98.7,  tariff: 5.1, fta: "Evet", score: 88, risk: "Orta" },
+      { rank: 3, country: "Endonezya",     flag: "🇮🇩", importDemand: 478.2, turkeyShare: 0.8, exportPotential: 93.2,  tariff: 5.8, fta: "Evet", score: 85, risk: "Orta" },
+      { rank: 4, country: "Meksika",       flag: "🇲🇽", importDemand: 688.7, turkeyShare: 1.5, exportPotential: 89.3,  tariff: 0.0, fta: "Evet", score: 82, risk: "Düşük" },
+      { rank: 5, country: "Mısır",         flag: "🇪🇬", importDemand: 342.5, turkeyShare: 1.8, exportPotential: 74.1,  tariff: 10.0, fta: "Evet", score: 78, risk: "Orta" },
+      { rank: 6, country: "Filipinler",    flag: "🇵🇭", importDemand: 298.6, turkeyShare: 1.1, exportPotential: 55.6,  tariff: 3.2, fta: "Evet", score: 73, risk: "Orta" },
+      { rank: 7, country: "Kolombiya",     flag: "🇨🇴", importDemand: 284.3, turkeyShare: 0.7, exportPotential: 51.8,  tariff: 0.0, fta: "Evet", score: 70, risk: "Düşük" },
+      { rank: 8, country: "Brezilya",      flag: "🇧🇷", importDemand: 412.9, turkeyShare: 0.4, exportPotential: 48.3,  tariff: 14.0, fta: "Hayır", score: 65, risk: "Yüksek" },
+      { rank: 9, country: "Güney Afrika",  flag: "🇿🇦", importDemand: 198.5, turkeyShare: 1.6, exportPotential: 42.7,  tariff: 8.5, fta: "Hayır", score: 62, risk: "Orta" },
+      { rank: 10,country: "Şili",          flag: "🇨🇱", importDemand: 156.2, turkeyShare: 0.9, exportPotential: 38.9,  tariff: 0.0, fta: "Evet", score: 60, risk: "Düşük" }
+    ]
+  },
+  "6109.10": {
+    productName: "Pamuklu Tişörtler",
+    sector: "Tekstil & Giyim",
+    summary: {
+      totalImportingCountries: 184,
+      highPotentialMarkets: 47,
+      averageTariff: "%8,2",
+      totalExportPotential: "$2,31 Milyar"
+    },
+    markets: [
+      { rank: 1, country: "Almanya",     flag: "🇩🇪", importDemand: 1240.8, turkeyShare: 6.8, exportPotential: 198.4, tariff: 0.0, fta: "Evet", score: 95, risk: "Düşük" },
+      { rank: 2, country: "ABD",         flag: "🇺🇸", importDemand: 2890.5, turkeyShare: 2.1, exportPotential: 178.6, tariff: 16.5, fta: "Hayır", score: 89, risk: "Düşük" },
+      { rank: 3, country: "İngiltere",   flag: "🇬🇧", importDemand: 980.3,  turkeyShare: 4.2, exportPotential: 142.7, tariff: 0.0, fta: "Evet", score: 87, risk: "Düşük" },
+      { rank: 4, country: "Fransa",      flag: "🇫🇷", importDemand: 845.6,  turkeyShare: 3.9, exportPotential: 121.5, tariff: 0.0, fta: "Evet", score: 84, risk: "Düşük" },
+      { rank: 5, country: "Hollanda",    flag: "🇳🇱", importDemand: 612.4,  turkeyShare: 5.1, exportPotential: 98.3,  tariff: 0.0, fta: "Evet", score: 81, risk: "Düşük" },
+      { rank: 6, country: "İspanya",     flag: "🇪🇸", importDemand: 489.7,  turkeyShare: 4.8, exportPotential: 87.2,  tariff: 0.0, fta: "Evet", score: 78, risk: "Düşük" },
+      { rank: 7, country: "İtalya",      flag: "🇮🇹", importDemand: 467.2,  turkeyShare: 3.6, exportPotential: 72.4,  tariff: 0.0, fta: "Evet", score: 74, risk: "Düşük" }
+    ]
+  },
+  "0805.10": {
+    productName: "Taze Portakal",
+    sector: "Gıda & İçecek",
+    summary: {
+      totalImportingCountries: 142,
+      highPotentialMarkets: 29,
+      averageTariff: "%6,8",
+      totalExportPotential: "$890 Milyon"
+    },
+    markets: [
+      { rank: 1, country: "Rusya",            flag: "🇷🇺", importDemand: 412.5, turkeyShare: 24.3, exportPotential: 89.4, tariff: 5.0,  fta: "Hayır", score: 90, risk: "Orta" },
+      { rank: 2, country: "Ukrayna",          flag: "🇺🇦", importDemand: 156.8, turkeyShare: 18.2, exportPotential: 42.7, tariff: 0.0,  fta: "Evet",  score: 82, risk: "Yüksek" },
+      { rank: 3, country: "Suudi Arabistan",  flag: "🇸🇦", importDemand: 198.4, turkeyShare: 12.6, exportPotential: 38.9, tariff: 5.0,  fta: "Hayır", score: 79, risk: "Düşük" },
+      { rank: 4, country: "Almanya",          flag: "🇩🇪", importDemand: 689.2, turkeyShare: 2.8,  exportPotential: 34.2, tariff: 0.0,  fta: "Evet",  score: 76, risk: "Düşük" },
+      { rank: 5, country: "Polonya",          flag: "🇵🇱", importDemand: 312.6, turkeyShare: 4.1,  exportPotential: 28.5, tariff: 0.0,  fta: "Evet",  score: 73, risk: "Düşük" }
+    ]
+  }
+};
+
+// Default göstereceğimiz veri (ana ekran)
+const DEFAULT_PRODUCT = "8708.70";
+
+// ============================================
+// IMPORTER SIDE — İzmirli İhracatçı Firmalar
+// ============================================
+
+const IMPORTER_COMPANIES = [
+  { id: 1, name: "Ege Otomotiv Endüstri", logo: "EO", logoColor: "#1e40af", sector: "Otomotiv", products: ["Alaşım Jantlar", "Fren Parçaları", "Süspansiyon Parçaları"], location: "Bornova, İzmir", website: "www.egeotomotiv.com.tr", email: "info@egeotomotiv.com.tr", phone: "+90 232 456 78 90", employees: "250-500", foundedYear: 1998, iztoMember: true, exportCountries: 32, description: "Global OEM ve yedek pazar müşterilerine hizmet veren alaşım jant ve otomotiv parçaları üreticisi." },
+  { id: 2, name: "Ege Tekstil A.Ş.", logo: "ET", logoColor: "#0891b2", sector: "Tekstil & Giyim", products: ["Pamuklu Tişörtler", "Denim", "Triko"], location: "Torbalı, İzmir", website: "www.egetekstil.com", email: "ihracat@egetekstil.com", phone: "+90 232 853 12 34", employees: "500-1000", foundedYear: 1985, iztoMember: true, exportCountries: 47, description: "Avrupa ve ABD markaları için premium pamuklu giyim üreten dikey entegre tekstil üreticisi." },
+  { id: 3, name: "İzmir Zeytin A.Ş.", logo: "İZ", logoColor: "#059669", sector: "Gıda & İçecek", products: ["Zeytinyağı", "Sofralık Zeytin", "Kuru İncir"], location: "Urla, İzmir", website: "www.izmirzeytin.com", email: "satis@izmirzeytin.com", phone: "+90 232 752 45 67", employees: "50-100", foundedYear: 2002, iztoMember: true, exportCountries: 18, description: "AB ve USDA organik sertifikalı premium Ege zeytinyağı üreticisi. 2002'den beri aile şirketi." },
+  { id: 4, name: "Anadolu Makine", logo: "AM", logoColor: "#7c3aed", sector: "Makine", products: ["CNC Tezgahları", "Endüstriyel Presler", "Konveyör Sistemleri"], location: "Kemalpaşa, İzmir", website: "www.anadolumakine.com.tr", email: "info@anadolumakine.com.tr", phone: "+90 232 877 23 45", employees: "100-250", foundedYear: 1995, iztoMember: true, exportCountries: 24, description: "Otomotiv ve havacılık sektörleri için özel CNC çözümleri üreten endüstriyel makine üreticisi." },
+  { id: 5, name: "Ege Kimya Ltd.", logo: "EK", logoColor: "#dc2626", sector: "Kimya", products: ["Endüstriyel Çözücüler", "Kaplamalar", "Polimerler"], location: "Aliağa, İzmir", website: "www.egekimya.com", email: "ihracat@egekimya.com", phone: "+90 232 616 78 90", employees: "100-250", foundedYear: 2008, iztoMember: true, exportCountries: 15, description: "MENA ve Avrupa'da boya, kaplama ve otomotiv sektörlerine hizmet veren özel kimyasallar üreticisi." },
+  { id: 6, name: "İzmir Mobilya Grubu", logo: "İM", logoColor: "#a16207", sector: "Mobilya", products: ["Ofis Mobilyası", "Otel Mobilyası", "Özel Dolap"], location: "Çiğli, İzmir", website: "www.izmirmobilya.com", email: "satis@izmirmobilya.com", phone: "+90 232 376 89 12", employees: "50-100", foundedYear: 2010, iztoMember: true, exportCountries: 12, description: "12 ülkede projeleri bulunan konaklama ve kurumsal sektörler için sözleşmeli mobilya üreticisi." },
+  { id: 7, name: "Smyrna Elektronik", logo: "SE", logoColor: "#0d9488", sector: "Elektronik", products: ["LED Aydınlatma", "Kontrol Panelleri", "Akıllı Ev Cihazları"], location: "Konak, İzmir", website: "www.smyrnaelektronik.com", email: "info@smyrnaelektronik.com", phone: "+90 232 445 67 89", employees: "50-100", foundedYear: 2015, iztoMember: true, exportCountries: 9, description: "Enerji verimli LED çözümleri ve IoT cihazları üreten yenilikçi elektronik üreticisi." },
+  { id: 8, name: "Ege İnşaat Malzemeleri", logo: "Eİ", logoColor: "#6b7280", sector: "İnşaat Malzemeleri", products: ["Mermer", "Traverten", "Doğal Taş"], location: "Menderes, İzmir", website: "www.egeinsaat.com.tr", email: "ihracat@egeinsaat.com.tr", phone: "+90 232 782 34 56", employees: "100-250", foundedYear: 1992, iztoMember: true, exportCountries: 38, description: "Ege bölgesinde ocakları bulunan, dünya genelinde mimari projelere hizmet veren premium doğal taş tedarikçisi." },
+  { id: 9, name: "İzmir Plastik Sanayi", logo: "İP", logoColor: "#9333ea", sector: "Plastik & Kauçuk", products: ["Ambalaj Filmleri", "PE Borular", "Endüstriyel Parçalar"], location: "Pınarbaşı, İzmir", website: "www.izmirplastik.com", email: "satis@izmirplastik.com", phone: "+90 232 478 90 12", employees: "100-250", foundedYear: 2000, iztoMember: true, exportCountries: 21, description: "Ambalaj, altyapı ve endüstriyel plastik ürünler üreten çok yönlü plastik üreticisi." },
+  { id: 10, name: "Ege Tarım Ürünleri", logo: "ET", logoColor: "#16a34a", sector: "Tarım", products: ["Kuru Meyveler", "Kuruyemiş", "Organik Baharatlar"], location: "Ödemiş, İzmir", website: "www.egetarim.com", email: "info@egetarim.com", phone: "+90 232 545 12 78", employees: "50-100", foundedYear: 2005, iztoMember: true, exportCountries: 26, description: "Ege kuru meyveleri, incir ve Akdeniz baharatları konusunda uzmanlaşmış organik tarım ürünleri ihracatçısı." },
+  { id: 11, name: "İzmir Deniz Ürünleri", logo: "İD", logoColor: "#0284c7", sector: "Gıda & İçecek", products: ["Dondurulmuş Deniz Ürünleri", "Konserve Balık", "Taze Balık"], location: "Karşıyaka, İzmir", website: "www.izmirdeniz.com", email: "ihracat@izmirdeniz.com", phone: "+90 232 367 45 78", employees: "50-100", foundedYear: 2003, iztoMember: true, exportCountries: 14, description: "HACCP, BRC sertifikalı sürdürülebilir deniz ürünleri işleyicisi ve ihracatçısı." },
+  { id: 12, name: "Bornova Oto Yedek Parça", logo: "BY", logoColor: "#1e3a8a", sector: "Otomotiv", products: ["Fren Balataları", "Filtreler", "Motor Parçaları"], location: "Bornova, İzmir", website: "www.bornovaoto.com", email: "info@bornovaoto.com", phone: "+90 232 388 56 78", employees: "100-250", foundedYear: 1990, iztoMember: true, exportCountries: 29, description: "Avrupa, Orta Doğu ve Afrika'daki distribütörlere hizmet veren köklü yedek parça üreticisi." }
+];
+
+// ============================================
+// COUNTRY INFO — Tariff, FTA, VAT (sağ panel için)
+// ============================================
+
+const COUNTRY_INFO = {
+  "Almanya":           { tariff: "%0,0", fta: "AB Gümrük Birliği", vat: "%19", risk: "Düşük",  population: "84M",  gdp: "$4,5T" },
+  "ABD":               { tariff: "%2,5", fta: "STA Yok",           vat: "Eyalete göre değişir", risk: "Düşük", population: "335M", gdp: "$27T" },
+  "İngiltere":         { tariff: "%0,0", fta: "Türkiye-İngiltere STA", vat: "%20", risk: "Düşük", population: "67M",  gdp: "$3,1T" },
+  "Fransa":            { tariff: "%0,0", fta: "AB Gümrük Birliği", vat: "%20", risk: "Düşük",  population: "68M",  gdp: "$2,9T" },
+  "Hindistan":         { tariff: "%7,6", fta: "Müzakere aşamasında",vat: "%18 GST", risk: "Düşük", population: "1,4 Milyar", gdp: "$3,7T" },
+  "Vietnam":           { tariff: "%5,1", fta: "Evet",              vat: "%10", risk: "Orta",   population: "98M",  gdp: "$430 Milyar" },
+  "Meksika":           { tariff: "%0,0", fta: "Evet",              vat: "%16", risk: "Düşük",  population: "129M", gdp: "$1,8T" },
+  "BAE":               { tariff: "%5,0", fta: "Müzakere aşamasında",vat: "%5", risk: "Düşük",  population: "10M",  gdp: "$510 Milyar" },
+  "Suudi Arabistan":   { tariff: "%5,0", fta: "KİK Anlaşması",    vat: "%15", risk: "Düşük",  population: "36M",  gdp: "$1,1T" },
+  "Mısır":             { tariff: "%10,0",fta: "Evet",              vat: "%14", risk: "Orta",   population: "111M", gdp: "$400 Milyar" }
+};
+
+// ============================================
+// RECOMMENDED MARKETS — Tools sayfası için
+// ============================================
+
+const RECOMMENDED_MARKETS = [
+  { product: "Alaşım Jantlar",     hsCode: "8708.70", topMarket: "Hindistan",     score: 92, growth: "+%18,4" },
+  { product: "Pamuklu Tişörtler",   hsCode: "6109.10", topMarket: "Almanya",      score: 95, growth: "+%12,1" },
+  { product: "Zeytinyağı",          hsCode: "1509.10", topMarket: "ABD",          score: 88, growth: "+%22,7" },
+  { product: "Doğal Taş",           hsCode: "2515.12", topMarket: "ABD",          score: 84, growth: "+%9,3" },
+  { product: "CNC Tezgahları",      hsCode: "8458.11", topMarket: "Almanya",      score: 81, growth: "+%15,6" },
+  { product: "Kuru İncir",          hsCode: "0804.20", topMarket: "Fransa",       score: 79, growth: "+%11,8" },
+  { product: "LED Aydınlatma",      hsCode: "9405.40", topMarket: "İngiltere",    score: 76, growth: "+%24,2" }
+];
+
+// ============================================
+// RISK INDICATOR — country risk levels
+// ============================================
+
+const RISK_DATA = [
+  { country: "Almanya",           flag: "🇩🇪", political: "Düşük",  economic: "Düşük",  payment: "Düşük",  overall: "Düşük" },
+  { country: "ABD",               flag: "🇺🇸", political: "Düşük",  economic: "Düşük",  payment: "Düşük",  overall: "Düşük" },
+  { country: "Fransa",            flag: "🇫🇷", political: "Düşük",  economic: "Düşük",  payment: "Düşük",  overall: "Düşük" },
+  { country: "İtalya",            flag: "🇮🇹", political: "Düşük",  economic: "Orta",   payment: "Düşük",  overall: "Düşük" },
+  { country: "Hindistan",         flag: "🇮🇳", political: "Orta",   economic: "Düşük",  payment: "Orta",   overall: "Orta" },
+  { country: "Vietnam",           flag: "🇻🇳", political: "Orta",   economic: "Düşük",  payment: "Orta",   overall: "Orta" },
+  { country: "Mısır",             flag: "🇪🇬", political: "Yüksek", economic: "Yüksek", payment: "Orta",   overall: "Yüksek" },
+  { country: "Brezilya",          flag: "🇧🇷", political: "Orta",   economic: "Orta",   payment: "Yüksek", overall: "Yüksek" },
+  { country: "BAE",               flag: "🇦🇪", political: "Düşük",  economic: "Düşük",  payment: "Düşük",  overall: "Düşük" },
+  { country: "Suudi Arabistan",   flag: "🇸🇦", political: "Düşük",  economic: "Düşük",  payment: "Düşük",  overall: "Düşük" }
+];
+
+// ============================================
+// TRADE AGREEMENTS
+// ============================================
+
+const TRADE_AGREEMENTS = [
+  { country: "Avrupa Birliği",     type: "Gümrük Birliği",      since: "1996", scope: "Sanayi ürünleri, işlenmiş tarım",         benefit: "Çoğu sanayi ürününde %0 gümrük" },
+  { country: "İngiltere",          type: "STA",                 since: "2021", scope: "Sanayi ve tarım ürünleri",                benefit: "İngiltere pazarına gümrüksüz erişim" },
+  { country: "Güney Kore",         type: "STA",                 since: "2013", scope: "Sanayi ürünleri, hizmetler",              benefit: "Otomotiv parçalarında indirimli gümrük" },
+  { country: "Malezya",            type: "STA",                 since: "2015", scope: "Sanayi ve seçili tarım ürünleri",         benefit: "ASEAN kapısına tercihli erişim" },
+  { country: "Singapur",           type: "STA",                 since: "2017", scope: "Mal ve hizmet ticareti",                  benefit: "ASEAN ticareti için merkez" },
+  { country: "Mısır",              type: "STA",                 since: "2007", scope: "Sanayi ürünleri",                         benefit: "Tercihli gümrük uygulaması" },
+  { country: "Fas",                type: "STA",                 since: "2006", scope: "Sanayi ve tarım ürünleri",                benefit: "Tüm sektörlerde indirimli gümrük" },
+  { country: "Şili",               type: "STA",                 since: "2011", scope: "Mal ve hizmetler",                        benefit: "Latin Amerika pazarlarına kapı" },
+  { country: "KİK Ülkeleri",       type: "Müzakere Aşamasında", since: "-",    scope: "Belirlenecek",                            benefit: "Bekleniyor — Körfez gümrüklerinde indirim beklentisi" }
+];
+
+</script>
+<script>
+// ============================================
+// GLOBAL STATE
+// ============================================
+const STATE = {
+  shortlist: new Set([1, 3, 7]),
+  savedSearches: [
+    { id: 1001, productName: "Alaşım Jantlar", hsCode: "8708.70", sector: "Otomotiv", savedAt: "12 May 2026, 14:30", summary: EXPORTER_MARKETS["8708.70"].summary },
+    { id: 1002, productName: "Pamuklu Tişörtler", hsCode: "6109.10", sector: "Tekstil & Giyim", savedAt: "10 May 2026, 09:15", summary: EXPORTER_MARKETS["6109.10"].summary },
+    { id: 1003, productName: "Taze Portakal", hsCode: "0805.10", sector: "Gıda & İçecek", savedAt: "8 May 2026, 16:45", summary: EXPORTER_MARKETS["0805.10"].summary }
+  ],
+  reports: [
+    { id: 2001, title: "Alaşım Jantlar — Pazar Analizi", generatedAt: "12 May 2026, 14:35", type: "Pazar Raporu", records: 10 },
+    { id: 2002, title: "Almanya — Pamuklu Tişörtler", generatedAt: "11 May 2026, 11:20", type: "Ülke Raporu", records: 1 },
+    { id: 2003, title: "Pamuklu Tişörtler — Pazar Analizi", generatedAt: "10 May 2026, 09:20", type: "Pazar Raporu", records: 7 },
+    { id: 2004, title: "Hindistan — Alaşım Jantlar", generatedAt: "9 May 2026, 15:45", type: "Ülke Raporu", records: 1 },
+    { id: 2005, title: "Taze Portakal — Pazar Analizi", generatedAt: "8 May 2026, 16:50", type: "Pazar Raporu", records: 5 },
+    { id: 2006, title: "Rusya — Taze Portakal", generatedAt: "7 May 2026, 10:30", type: "Ülke Raporu", records: 1 },
+    { id: 2007, title: "ABD — Pamuklu Tişörtler", generatedAt: "5 May 2026, 13:10", type: "Ülke Raporu", records: 1 }
+  ],
+  currentProduct: DEFAULT_PRODUCT,
+  currentTab: 'product',
+  userMode: 'exporter'
+};
+
+// ============================================
+// POPULATE DROPDOWNS
+// ============================================
+const sectorSelect    = document.getElementById('sectorSelect');
+const countrySelect   = document.getElementById('countrySelect');
+const importerSector  = document.getElementById('importerSector');
+const countryInfoSel  = document.getElementById('countryInfoSelect');
+const filterCountry   = document.getElementById('filterCountry');
+
+SECTORS.forEach(s => {
+  sectorSelect.insertAdjacentHTML('beforeend', `<option>${s}</option>`);
+  importerSector.insertAdjacentHTML('beforeend', `<option>${s}</option>`);
+});
+COUNTRIES.forEach(c => {
+  countrySelect.insertAdjacentHTML('beforeend', `<option>${c.name}</option>`);
+  filterCountry.insertAdjacentHTML('beforeend', `<option>${c.name}</option>`);
+});
+Object.keys(COUNTRY_INFO).forEach(c => {
+  if (c !== 'Germany') countryInfoSel.insertAdjacentHTML('beforeend', `<option>${c}</option>`);
+});
+
+// ============================================
+// ICONS
+// ============================================
+const ICON = {
+  shieldCheck: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+  shieldAlert: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  shieldX:     '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="14.5" y1="9.5" x2="9.5" y2="14.5"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg>',
+  check:       '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  close:       '<svg class="icon icon-lg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  info:        '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  success:     '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>',
+  warning:     '<svg class="icon" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+};
+
+// ============================================
+// HELPERS
+// ============================================
+function riskBadge(level) {
+  const cls = { Low: 'low', Medium: 'medium', High: 'high', 'Düşük': 'low', 'Orta': 'medium', 'Yüksek': 'high' }[level] || 'low';
+  const ico = { Low: ICON.shieldCheck, Medium: ICON.shieldAlert, High: ICON.shieldX, 'Düşük': ICON.shieldCheck, 'Orta': ICON.shieldAlert, 'Yüksek': ICON.shieldX }[level] || ICON.shieldCheck;
+  return `<span class="badge ${cls}">${ico}${level}</span>`;
+}
+function formatM(n) { return '$' + n.toFixed(1) + 'M'; }
+function tariffClass(t) {
+  if (t === 0) return 'tariff-green';
+  if (t < 5) return 'tariff-amber';
+  return 'tariff-red';
+}
+
+// ============================================
+// TOAST SYSTEM
+// ============================================
+function showToast(message, type = 'info', desc = null) {
+  const icons = { success: ICON.success, info: ICON.info, warning: ICON.warning };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type] || ICON.info}</div>
+    <div class="toast-text">
+      <div class="title">${message}</div>
+      ${desc ? `<div class="desc">${desc}</div>` : ''}
+    </div>
+  `;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('fade-out');
+    setTimeout(() => toast.remove(), 250);
+  }, 2800);
+}
+
+// ============================================
+// MODAL SYSTEM
+// ============================================
+function openModal(html, wide = false) {
+  const m = document.getElementById('modalContent');
+  m.className = 'modal' + (wide ? ' wide' : '');
+  m.innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('show');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeDropdowns(); }
+});
+
+// ============================================
+// DROPDOWN
+// ============================================
+function toggleDropdown(id) {
+  closeDropdowns(id);
+  document.getElementById(id).classList.toggle('show');
+}
+function closeDropdowns(except = null) {
+  document.querySelectorAll('.dropdown').forEach(d => {
+    if (d.id !== except) d.classList.remove('show');
+  });
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.topbar-btn') && !e.target.closest('.dropdown')) closeDropdowns();
+});
+
+function setLang(code, label) {
+  document.getElementById('langLabel').textContent = code;
+  closeDropdowns();
+  showToast(`Language switched to ${label}`, 'success');
+}
+
+function switchUserMode(mode) {
+  STATE.userMode = mode;
+  document.getElementById('userLabel').textContent = mode === 'importer' ? 'Global İthalatçı' : 'İzmir İhracatçısı';
+  closeDropdowns();
+  if (mode === 'importer') { switchMode('global'); } else { switchMode('izmir'); }
+  showToast(`${mode === 'importer' ? 'İthalatçı' : 'İhracatçı'} görünümüne geçildi`, 'info');
+}
+
+function switchMode(mode) {
+  const btnIzmir = document.getElementById('modeBtnIzmir');
+  const btnGlobal = document.getElementById('modeBtnGlobal');
+  const allHeroImgs = document.querySelectorAll('.hero-img');
+  if (mode === 'global') {
+    btnGlobal.classList.add('active-mode');
+    btnIzmir.classList.remove('active-mode');
+    STATE.userMode = 'importer';
+    document.getElementById('userLabel').textContent = 'Global İthalatçı';
+    allHeroImgs.forEach(el => el.classList.add('global-bg'));
+    navigate('importer');
+  } else {
+    btnIzmir.classList.add('active-mode');
+    btnGlobal.classList.remove('active-mode');
+    STATE.userMode = 'exporter';
+    document.getElementById('userLabel').textContent = 'İzmir İhracatçısı';
+    allHeroImgs.forEach(el => el.classList.remove('global-bg'));
+    navigate('exporter');
+  }
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+
+  // Sidebar active state
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  // User label
+  if (page === 'importer' || page === 'company-detail') {
+    document.getElementById('userLabel').textContent = 'Global İthalatçı';
+    document.getElementById('modeBtnGlobal').classList.add('active-mode');
+    document.getElementById('modeBtnIzmir').classList.remove('active-mode');
+  } else if (page === 'exporter' || page === 'recommended' || page === 'risk' || page === 'agreements' || page === 'productsearch') {
+    document.getElementById('userLabel').textContent = 'İzmir İhracatçısı';
+    document.getElementById('modeBtnIzmir').classList.add('active-mode');
+    document.getElementById('modeBtnGlobal').classList.remove('active-mode');
+  }
+
+  // Refresh content for dynamic pages
+  if (page === 'saved') renderSaved();
+  if (page === 'reports') renderReports();
+  if (page === 'productsearch') renderProductCatalog();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================
+// EXPORTER — STAT CARDS
+// ============================================
+function renderStatCards() {
+  const d = EXPORTER_MARKETS[STATE.currentProduct];
+  const cards = [
+    { svg: '<svg class="icon icon-xl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>', color:'blue',   label:'Toplam İthalatçı Ülke', value:d.summary.totalImportingCountries, sub:'ülke' },
+    { svg: '<svg class="icon icon-xl" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>', color:'green', label:'Yüksek İhracat Potansiyelli Pazarlar', value:d.summary.highPotentialMarkets, sub:'ülke' },
+    { svg: '<svg class="icon icon-xl" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>', color:'purple', label:'Ortalama Gümrük Vergisi', value:d.summary.averageTariff, sub:'seçili pazarlar genelinde' },
+    { svg: '<svg class="icon icon-xl" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>', color:'amber', label:'Toplam İhracat Potansiyeli', value:d.summary.totalExportPotential, sub:'(yıllık)' }
+  ];
+  document.getElementById('statCards').innerHTML = cards.map(c => `
+    <div class="card stat-card">
+      <div class="stat-icon ${c.color}">${c.svg}</div>
+      <div>
+        <div class="stat-label">${c.label}</div>
+        <div class="stat-value">${c.value}</div>
+        <div class="stat-sub">${c.sub}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================
+// EXPORTER — MARKETS TABLE
+// ============================================
+function renderMarketsTable(productKey = STATE.currentProduct, countryFilter = '') {
+  const d = EXPORTER_MARKETS[productKey] || EXPORTER_MARKETS[DEFAULT_PRODUCT];
+  let markets = d.markets;
+  if (countryFilter) {
+    markets = markets.filter(m => m.country === countryFilter);
+  }
+  if (markets.length === 0) {
+    document.getElementById('marketsTable').innerHTML = `
+      <tr><td colspan="9" style="text-align:center; padding:48px; color:#64748b">
+        <svg class="icon icon-xxl empty-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <div>Seçilen filtreye uygun pazar bulunamadı.</div>
+        <button class="btn-secondary" style="margin-top:12px" onclick="clearFilters()">Filtreleri Temizle</button>
+      </td></tr>
+    `;
+    return;
+  }
+  document.getElementById('marketsTable').innerHTML = markets.map(m => `
+    <tr class="clickable" onclick="showMarketDetail('${m.country.replace(/'/g, "\\'")}', '${productKey}', ${m.rank})">
+      <td style="font-weight:600;color:#475569">${m.rank}</td>
+      <td><div class="country-cell"><span class="flag">${m.flag}</span>${m.country}</div></td>
+      <td style="font-weight:500">${formatM(m.importDemand)}</td>
+      <td class="share-cell">
+        <div class="pct">${m.turkeyShare}%</div>
+        <div class="progress"><div class="progress-fill" style="width:${Math.min(m.turkeyShare * 20, 100)}%"></div></div>
+      </td>
+      <td style="font-weight:600">${formatM(m.exportPotential)}</td>
+      <td class="${tariffClass(m.tariff)}">${m.tariff.toFixed(1)}%</td>
+      <td><span class="badge ${m.fta === 'Evet' ? 'low' : 'high'}">${m.fta}</span></td>
+      <td><span class="score">${m.score}</span></td>
+      <td>${riskBadge(m.risk)}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================
+// SEARCH / TABS / FILTERS
+// ============================================
+function performSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let key = DEFAULT_PRODUCT;
+  let matched = false;
+  if (q === '') {
+    showToast('Lütfen bir arama terimi girin', 'warning');
+    return;
+  }
+  if (q.includes('pamuk') || q.includes('tişört') || q.includes('6109') || q.includes('tekstil')) { key = '6109.10'; matched = true; }
+  else if (q.includes('portakal') || q.includes('meyve') || q.includes('0805') || q.includes('gıda')) { key = '0805.10'; matched = true; }
+  else if (q.includes('jant') || q.includes('alaşım') || q.includes('8708') || q.includes('otomotiv')) { key = '8708.70'; matched = true; }
+
+  STATE.currentProduct = key;
+  document.getElementById('filterProduct').value = key;
+  document.getElementById('filterHs').value = key;
+  renderStatCards();
+  renderMarketsTable(key);
+  document.getElementById('statCards').classList.add('pulse-once');
+  setTimeout(() => document.getElementById('statCards').classList.remove('pulse-once'), 400);
+  if (matched) {
+    showToast(`"${EXPORTER_MARKETS[key].productName}" için arama sonuçları`, 'success', `${EXPORTER_MARKETS[key].markets.length} pazar bulundu`);
+  } else {
+    showToast('Eşleşme bulunamadı, varsayılan sonuçlar gösteriliyor', 'warning', 'Deneyin: jant, pamuk, portakal');
+  }
+}
+
+document.querySelectorAll('#searchTabs .tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#searchTabs .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const t = tab.dataset.tab;
+    STATE.currentTab = t;
+    const input = document.getElementById('searchInput');
+    if (t === 'product')      input.placeholder = 'Ürün adıyla arayın…';
+    else if (t === 'hs')      input.placeholder = 'HS/GTİP kodu girin (ör. 8708.70)…';
+    else if (t === 'sector')  input.placeholder = 'Sektöre göre arayın…';
+    input.focus();
+  });
+});
+
+function applyFilters() {
+  const product = document.getElementById('filterProduct').value;
+  const country = document.getElementById('filterCountry').value;
+  STATE.currentProduct = product;
+  document.getElementById('filterHs').value = product;
+  renderStatCards();
+  renderMarketsTable(product, country);
+  showToast('Filtreler uygulandı', 'success', country ? `${country} için filtrelendi` : `${EXPORTER_MARKETS[product].productName} için tüm pazarlar gösteriliyor`);
+}
+
+function clearFilters() {
+  document.getElementById('filterSector').selectedIndex = 0;
+  document.getElementById('filterProduct').value = DEFAULT_PRODUCT;
+  document.getElementById('filterHs').value = DEFAULT_PRODUCT;
+  document.getElementById('filterCountry').value = '';
+  STATE.currentProduct = DEFAULT_PRODUCT;
+  renderStatCards();
+  renderMarketsTable();
+  showToast('Filtreler temizlendi', 'info');
+}
+
+function saveCurrentSearch() {
+  const product = EXPORTER_MARKETS[STATE.currentProduct];
+  const savedItem = {
+    id: Date.now(),
+    productName: product.productName,
+    hsCode: STATE.currentProduct,
+    sector: product.sector,
+    savedAt: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }),
+    summary: product.summary
+  };
+  STATE.savedSearches.push(savedItem);
+  updateSavedBadge();
+  showToast('Arama kaydedildi', 'success', '"Kayıtlı Pazarlar" bölümünde bulabilirsiniz');
+}
+
+// ============================================
+// EXPORT (mock CSV download)
+// ============================================
+function exportData() {
+  showToast('Dışa aktarma hazırlanıyor…', 'info');
+  setTimeout(() => {
+    const product = EXPORTER_MARKETS[STATE.currentProduct];
+    let csv = `Sıra,Ülke,İthalat Talebi (M USD),Türkiye Payı (%),İhracat Potansiyeli (M USD),Gümrük Vergisi (%),STA,Puan,Risk\n`;
+    product.markets.forEach(m => {
+      csv += `${m.rank},"${m.country}",${m.importDemand},${m.turkeyShare},${m.exportPotential},${m.tariff},${m.fta},${m.score},${m.risk}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `TradeBridge_${product.productName.replace(/\s/g, '_')}_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    STATE.reports.push({
+      id: Date.now(),
+      title: `${product.productName} — Pazar Analizi`,
+      generatedAt: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }),
+      type: 'Pazar Raporu',
+      records: product.markets.length
+    });
+    showToast('Dışa aktarma tamamlandı', 'success', 'CSV indirildi · Rapor "Raporlarım"a eklendi');
+  }, 500);
+}
+
+// ============================================
+// MARKET DETAIL MODAL (click any row)
+// ============================================
+function showMarketDetail(country, productKey, rank) {
+  const product = EXPORTER_MARKETS[productKey];
+  const m = product.markets.find(x => x.rank === rank);
+  const info = COUNTRY_INFO[country] || { tariff: m.tariff + '%', fta: m.fta === 'Evet' ? 'Yürürlükte' : 'Yürürlükte değil', vat: '—', risk: m.risk, population: '—', gdp: '—' };
+  openModal(`
+    <div class="modal-header">
+      <h3><span class="flag">${m.flag}</span> ${country} — ${product.productName}</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px">
+        <div class="info-row"><div class="info-row-left">Sıralama</div><span class="value">#${m.rank}</span></div>
+        <div class="info-row"><div class="info-row-left">Potansiyel Puanı</div><span class="value">${m.score}/100</span></div>
+        <div class="info-row"><div class="info-row-left">İthalat Talebi</div><span class="value">${formatM(m.importDemand)}</span></div>
+        <div class="info-row"><div class="info-row-left">İhracat Potansiyeli</div><span class="value">${formatM(m.exportPotential)}</span></div>
+        <div class="info-row"><div class="info-row-left">Türkiye Payı</div><span class="value">${m.turkeyShare}%</span></div>
+        <div class="info-row"><div class="info-row-left">Gümrük Vergisi</div><span class="value ${tariffClass(m.tariff)}">${m.tariff.toFixed(1)}%</span></div>
+        <div class="info-row"><div class="info-row-left">STA Durumu</div><span class="badge ${m.fta === 'Evet' ? 'low' : 'high'}">${m.fta}</span></div>
+        <div class="info-row"><div class="info-row-left">Risk Seviyesi</div>${riskBadge(m.risk)}</div>
+      </div>
+
+      <h4 style="font-size:14px; color:#1e3a8a; font-weight:700; margin-bottom:10px">Ülke Genel Bakış</h4>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px">
+        <div class="mini-stat blue"><div class="label">Nüfus</div><div class="v">${info.population}</div></div>
+        <div class="mini-stat green"><div class="label">GSYİH</div><div class="v">${info.gdp}</div></div>
+        <div class="mini-stat blue"><div class="label">KDV</div><div class="v">${info.vat}</div></div>
+        <div class="mini-stat green"><div class="label">STA Türü</div><div class="v" style="font-size:12px">${info.fta}</div></div>
+      </div>
+
+      <h4 style="font-size:14px; color:#1e3a8a; font-weight:700; margin-bottom:10px">Stratejik Değerlendirme</h4>
+      <ul style="font-size:13px; color:#475569; line-height:1.8; padding-left:20px">
+        <li>Yıllık ${formatM(m.exportPotential)} ile ${m.exportPotential > 80 ? 'güçlü ihracat potansiyeli' : 'orta düzeyde ihracat potansiyeli'}.</li>
+        <li>${m.fta === 'Evet' ? 'Serbest Ticaret Anlaşması yürürlükte — indirimli gümrük tarifelerinden yararlanılabilir.' : 'STA yok — standart MFN tarifeleri geçerlidir.'}</li>
+        <li>Türkiye şu anda %${m.turkeyShare} pazar payına sahip — ${m.turkeyShare < 2 ? 'önemli büyüme fırsatı mevcut.' : 'genişleme için yerleşik konum.'}</li>
+        <li>Risk seviyesi: <strong>${m.risk}</strong> — ${m.risk === 'Düşük' ? 'yeni ihracatçılar için önerilir.' : m.risk === 'Orta' ? 'standart durum tespiti önerilir.' : 'dikkatli planlama gereklidir.'}</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Kapat</button>
+      <button class="btn-primary" onclick="closeModal(); showToast('${country} için rapor oluşturuldu', 'success', 'Raporlarım bölümünde mevcut'); STATE.reports.push({id: Date.now(), title: '${country} — ${product.productName}', generatedAt: new Date().toLocaleString('tr-TR'), type: 'Ülke Raporu', records: 1})">Tam Rapor Oluştur</button>
+    </div>
+  `, true);
+}
+
+// ============================================
+// CALC INFO MODAL
+// ============================================
+function showCalcInfo() {
+  openModal(`
+    <div class="modal-header">
+      <h3>Potansiyel Puanı Nasıl Hesaplanır?</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px; color:#475569; line-height:1.7">
+        <strong>Potansiyel Puanı</strong> (0–100), hedef pazarları sıralamak için birden fazla faktörü birleştirir:
+      </p>
+      <div class="calc-info-box">
+        <strong>Puan bileşenleri:</strong>
+        <ul style="margin-top:8px; padding-left:20px; line-height:1.9">
+          <li><strong>İthalat Talebi</strong> (%35) — ürüne olan toplam talep</li>
+          <li><strong>Büyüme Trendi</strong> (%20) — ithalattaki yıllık büyüme oranı</li>
+          <li><strong>Gümrük Avantajı</strong> (%15) — düşük tarifeler daha yüksek puan alır</li>
+          <li><strong>STA Durumu</strong> (%10) — tercihli anlaşmalar puanı artırır</li>
+          <li><strong>Pazar Doygunluğu</strong> (%10) — Türkiye'nin mevcut payı (düşük = daha fazla alan)</li>
+          <li><strong>Risk Seviyesi</strong> (%10) — siyasi, ekonomik, ödeme riski</li>
+        </ul>
+        <div class="calc-info-formula">
+          puan = 0.35·talep + 0.20·büyüme + 0.15·gümrük_avj + 0.10·sta + 0.10·doygunluk + 0.10·risk
+        </div>
+      </div>
+      <p style="font-size:12px; color:#94a3b8; margin-top:14px">Veri kaynakları: Ticaret Bakanlığı, Trade Map, TÜİK</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal()">Anladım</button>
+    </div>
+  `);
+}
+
+// ============================================
+// MARKET INSIGHTS MODAL
+// ============================================
+function showMarketInsights() {
+  const d = EXPORTER_MARKETS[STATE.currentProduct];
+  openModal(`
+    <div class="modal-header">
+      <h3>Pazar Görüşleri — ${d.productName}</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px">
+        <div class="mini-stat blue"><div class="label">En yüksek potansiyelli pazar</div><div class="v">${d.markets[0].country}</div></div>
+        <div class="mini-stat green"><div class="label">Ort. ithalat talebi</div><div class="v">${formatM(d.markets.reduce((s,m)=>s+m.importDemand,0)/d.markets.length)}</div></div>
+        <div class="mini-stat blue"><div class="label">STA'lı pazarlar</div><div class="v">${d.markets.filter(m=>m.fta==='Evet').length} / ${d.markets.length}</div></div>
+        <div class="mini-stat green"><div class="label">Düşük riskli pazarlar</div><div class="v">${d.markets.filter(m=>m.risk==='Düşük').length}</div></div>
+      </div>
+      <h4 style="font-size:14px; color:#1e3a8a; font-weight:700; margin-bottom:10px">Temel Trendler</h4>
+      <ul style="font-size:13px; color:#475569; line-height:1.8; padding-left:20px">
+        <li>Talep, ${d.markets[0].country} ${formatM(d.markets[0].importDemand)} ile liderliğini sürdürdüğü Asya-Pasifik pazarlarında en güçlü.</li>
+        <li>En iyi ${d.markets.length} pazarın ${d.markets.filter(m => m.fta === 'Evet').length} tanesinde Türkiye ile aktif STA bulunmaktadır.</li>
+        <li>Seçili pazarlardaki ortalama gümrük vergisi: <strong>${d.summary.averageTariff}</strong>.</li>
+        <li>Toplam yıllık ihracat potansiyeli: <strong>${d.summary.totalExportPotential}</strong>.</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal()">Kapat</button>
+    </div>
+  `, true);
+}
+
+// ============================================
+// IMPORTER — COMPANIES
+// ============================================
+function renderCompanies() {
+  const q = (document.getElementById('importerSearch')?.value || '').trim().toLowerCase();
+  const sec = document.getElementById('importerSector').value;
+  const filtered = IMPORTER_COMPANIES.filter(c => {
+    const mq = !q || c.name.toLowerCase().includes(q) || c.products.some(p => p.toLowerCase().includes(q)) || c.sector.toLowerCase().includes(q);
+    const ms = !sec || c.sector === sec;
+    return mq && ms;
+  });
+  document.getElementById('companyCount').textContent = `${filtered.length} şirket bulundu`;
+  const grid = document.getElementById('companiesGrid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><svg class="icon icon-xxl empty-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><div>Filtrelere uygun şirket bulunamadı.</div></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(c => `
+    <div class="company-card">
+      <div class="company-top">
+        <div class="company-logo" style="background:${c.logoColor}; cursor:pointer" onclick="showCompanyDetail(${c.id})">${c.logo}</div>
+        <div style="flex:1;min-width:0">
+          <div class="company-name-row">
+            <div class="company-name" onclick="showCompanyDetail(${c.id})">${c.name}</div>
+            ${c.iztoMember ? `<span class="badge low">${ICON.check}İZTO Üyesi</span>` : ''}
+          </div>
+          <div class="company-sector">${c.sector}</div>
+        </div>
+        <button class="heart-btn ${STATE.shortlist.has(c.id) ? 'saved' : ''}" onclick="toggleShortlist(${c.id}, event)"><svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+      </div>
+      <div class="company-desc">${c.description}</div>
+      <div class="tag-list">${c.products.slice(0,3).map(p => `<span class="tag">${p}</span>`).join('')}</div>
+      <div class="company-info">
+        <div class="row"><svg class="icon icon-sm" style="color:#94a3b8" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${c.location}</div>
+        <div class="row"><svg class="icon icon-sm" style="color:#94a3b8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>${c.website}</div>
+        <div class="row"><svg class="icon icon-sm" style="color:#94a3b8" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${c.employees} çalışan · ${c.exportCountries} ihracat ülkesi</div>
+      </div>
+      <div class="company-actions">
+        <button class="btn btn-primary-sm" onclick="showContactModal(${c.id})"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>İletişim</button>
+        <button class="btn btn-outline" onclick="showCompanyDetail(${c.id})"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil Görüntüle</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleShortlist(id, event) {
+  if (event) event.stopPropagation();
+  const company = IMPORTER_COMPANIES.find(c => c.id === id);
+  if (STATE.shortlist.has(id)) {
+    STATE.shortlist.delete(id);
+    showToast(`Kısa listeden çıkarıldı`, 'info', company.name);
+  } else {
+    STATE.shortlist.add(id);
+    showToast(`Kısa listeye eklendi`, 'success', company.name);
+  }
+  updateSavedBadge();
+  renderCompanies();
+}
+
+function updateSavedBadge() {
+  document.getElementById('shortlistCountInline').textContent = STATE.shortlist.size;
+}
+
+// ============================================
+// CONTACT MODAL
+// ============================================
+function showContactModal(id) {
+  const c = IMPORTER_COMPANIES.find(x => x.id === id);
+  openModal(`
+    <div class="modal-header">
+      <h3>
+        <div style="width:32px; height:32px; border-radius:8px; background:${c.logoColor}; color:white; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px">${c.logo}</div>
+        ${c.name} ile İletişim
+      </h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:20px; font-size:13px; color:#475569; display:flex; flex-direction:column; gap:6px">
+        <div>📍 ${c.location}</div>
+        <div>📧 ${c.email}</div>
+        <div>📞 ${c.phone}</div>
+        <div>🌐 ${c.website}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adınız *</label>
+        <input class="form-input" placeholder="Ahmet Yılmaz" id="contactName">
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-postanız *</label>
+        <input class="form-input" type="email" placeholder="siz@firma.com" id="contactEmail">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Firmanız</label>
+        <input class="form-input" placeholder="ABC İthalat Ltd." id="contactCompany">
+      </div>
+      <div class="form-group">
+        <label class="form-label">İlgilendiğiniz Ürün</label>
+        <select class="form-input" id="contactProduct">
+          ${c.products.map(p => `<option>${p}</option>`).join('')}
+          <option>Diğer / Genel Sorgu</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mesajınız *</label>
+        <textarea class="form-textarea" placeholder="Merhaba, ürünlerinizle ilgileniyorum..." id="contactMessage"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">İptal</button>
+      <button class="btn-primary" onclick="sendInquiry(${id})">Sorgu Gönder</button>
+    </div>
+  `);
+}
+
+function sendInquiry(id) {
+  const c = IMPORTER_COMPANIES.find(x => x.id === id);
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const msg = document.getElementById('contactMessage').value.trim();
+  if (!name || !email || !msg) {
+    showToast('Lütfen zorunlu alanları doldurun', 'warning', 'Ad, e-posta ve mesaj gereklidir');
+    return;
+  }
+  closeModal();
+  showToast(`${c.name} şirketine sorgu gönderildi`, 'success', '24 saat içinde yanıt vereceklerdir');
+}
+
+// ============================================
+// COMPANY DETAIL PAGE
+// ============================================
+function showCompanyDetail(id) {
+  const c = IMPORTER_COMPANIES.find(x => x.id === id);
+  document.getElementById('companyDetailContent').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-logo" style="background:${c.logoColor}">${c.logo}</div>
+      <div class="detail-info">
+        <h1>${c.name}</h1>
+        <div class="detail-sector">${c.sector} · ${c.iztoMember ? '<span class="badge low" style="margin-left:4px">' + ICON.check + ' İZTO Üyesi</span>' : ''}</div>
+        <div class="detail-meta">
+          <div class="meta-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${c.location}</div>
+          <div class="meta-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg> Kuruluş: ${c.foundedYear}</div>
+          <div class="meta-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ${c.employees} çalışan</div>
+          <div class="meta-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg> ${c.exportCountries} ihracat ülkesi</div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px">
+          <button class="btn-primary" onclick="showContactModal(${c.id})">📧 Şirketle İletişim</button>
+          <button class="btn-secondary ${STATE.shortlist.has(c.id) ? '' : ''}" onclick="toggleShortlist(${c.id}); showCompanyDetail(${c.id})">
+            ${STATE.shortlist.has(c.id) ? '❤️ Kaydedildi' : '🤍 Kısa Listeye Ekle'}
+          </button>
+          <button class="btn-secondary" onclick="window.open('https://' + '${c.website}', '_blank'); showToast('Web sitesi açılıyor (demo)', 'info')">🌐 Web Sitesini Ziyaret Et</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Generate mock data for detail page
+  const certifications = ['ISO 9001', 'CE İşareti', 'HACCP'].slice(0, Math.floor(Math.random() * 2) + 2);
+  if (c.sector === 'Gıda & İçecek' || c.sector === 'Tarım') certifications.push('USDA Organik', 'AB Organik');
+  if (c.sector === 'Otomotiv') certifications.push('IATF 16949');
+
+  const exportMarkets = ['🇩🇪 Almanya','🇫🇷 Fransa','🇮🇹 İtalya','🇺🇸 ABD','🇬🇧 İngiltere','🇳🇱 Hollanda','🇪🇸 İspanya','🇵🇱 Polonya','🇸🇦 Suudi Arabistan','🇦🇪 BAE'].slice(0, Math.min(10, c.exportCountries));
+
+  document.getElementById('companyDetailBody').innerHTML = `
+    <div class="detail-grid">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="detail-section">
+            <h3>Hakkında</h3>
+            <p style="font-size:13.5px; color:#475569; line-height:1.7">${c.description}</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="detail-section">
+            <h3>Ürünler & Kategoriler</h3>
+            <div class="product-grid">
+              ${c.products.map((p, i) => `
+                <div class="product-item">
+                  <div class="name">${p}</div>
+                  <div class="hs">HS: ${(8708 + i * 100).toString().slice(0,4)}.${(10 + i*20)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="detail-section">
+            <h3>Sertifikalar</h3>
+            <div class="cert-list">
+              ${certifications.map(cert => `<span class="cert">${ICON.check} ${cert}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="detail-section">
+            <h3>Şirket Kilometre Taşları</h3>
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="year">${c.foundedYear}</div>
+                <div class="text">${c.location.split(',')[1]?.trim() || 'İzmir'}'de kuruldu.</div>
+              </div>
+              <div class="timeline-item">
+                <div class="year">${c.foundedYear + 5}</div>
+                <div class="text">İlk uluslararası ihracat sevkiyatı.</div>
+              </div>
+              <div class="timeline-item">
+                <div class="year">${c.foundedYear + 10}</div>
+                <div class="text">ISO 9001 sertifikası alındı.</div>
+              </div>
+              <div class="timeline-item">
+                <div class="year">2022</div>
+                <div class="text">${c.exportCountries} ihracat ülkesine ulaşıldı.</div>
+              </div>
+              <div class="timeline-item">
+                <div class="year">2024</div>
+                <div class="text">İZTO TradeBridge platformuna katıldı.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="detail-section">
+            <h3>İletişim</h3>
+            <div style="font-size:13px; color:#475569; line-height:2">
+              <div>📧 ${c.email}</div>
+              <div>📞 ${c.phone}</div>
+              <div>🌐 ${c.website}</div>
+              <div>📍 ${c.location}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="detail-section">
+            <h3>İhracat Pazarları</h3>
+            <div class="export-markets">
+              ${exportMarkets.map(m => `<span class="market-pill">${m}</span>`).join('')}
+              ${c.exportCountries > 10 ? `<span class="market-pill">+${c.exportCountries - 10} daha</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="detail-section">
+            <h3>Kısa Bilgiler</h3>
+            <div class="mini-grid">
+              <div class="mini-stat blue"><div class="label">Kuruluş</div><div class="v">${c.foundedYear}</div></div>
+              <div class="mini-stat green"><div class="label">Pazarlar</div><div class="v">${c.exportCountries}</div></div>
+              <div class="mini-stat blue"><div class="label">Çalışanlar</div><div class="v" style="font-size:12px">${c.employees}</div></div>
+              <div class="mini-stat green"><div class="label">İZTO Durumu</div><div class="v" style="font-size:12px">${c.iztoMember ? 'Üye' : 'Üye Değil'}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  navigate('company-detail');
+}
+
+// ============================================
+// COUNTRY INFO PANEL
+// ============================================
+function renderCountryInfo() {
+  const c = document.getElementById('countryInfoSelect').value;
+  const info = COUNTRY_INFO[c];
+  if (!info) return;
+  document.getElementById('countryInfoPanel').innerHTML = `
+    <div class="info-row"><div class="info-row-left"><svg class="icon icon-sm" style="color:#2563eb" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Ort. Gümrük</div><span class="value">${info.tariff}</span></div>
+    <div class="info-row"><div class="info-row-left"><svg class="icon icon-sm" style="color:#059669" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/></svg>STA Durumu</div><span class="value-small">${info.fta}</span></div>
+    <div class="info-row"><div class="info-row-left"><svg class="icon icon-sm" style="color:#7c3aed" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2"/></svg>KDV</div><span class="value-small">${info.vat}</span></div>
+    <div class="info-row"><div class="info-row-left"><svg class="icon icon-sm" style="color:#d97706" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Risk Seviyesi</div>${riskBadge(info.risk)}</div>
+    <div class="mini-grid">
+      <div class="mini-stat blue"><div class="label">Nüfus</div><div class="v">${info.population}</div></div>
+      <div class="mini-stat green"><div class="label">GSYİH</div><div class="v">${info.gdp}</div></div>
+    </div>
+  `;
+}
+
+// ============================================
+// RECOMMENDED / RISK / AGREEMENTS TABLES
+// ============================================
+function renderRecommendedTable() {
+  document.getElementById('recommendedTable').innerHTML = RECOMMENDED_MARKETS.map(r => `
+    <tr class="clickable" onclick="showRecommendedDetail('${r.product.replace(/'/g, "\\'")}', '${r.hsCode}', '${r.topMarket}', ${r.score}, '${r.growth}')">
+      <td style="font-weight:500">${r.product}</td>
+      <td style="color:#64748b">${r.hsCode}</td>
+      <td>${r.topMarket}</td>
+      <td><span class="score">${r.score}</span></td>
+      <td style="color:#059669;font-weight:600">${r.growth}</td>
+    </tr>
+  `).join('');
+}
+
+function showRecommendedDetail(product, hs, market, score, growth) {
+  openModal(`
+    <div class="modal-header">
+      <h3>${product} → ${market}</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px">
+        <div class="mini-stat blue"><div class="label">HS Kodu</div><div class="v">${hs}</div></div>
+        <div class="mini-stat green"><div class="label">Puan</div><div class="v">${score}/100</div></div>
+        <div class="mini-stat blue"><div class="label">Yıllık Büyüme</div><div class="v">${growth}</div></div>
+        <div class="mini-stat green"><div class="label">En İyi Pazar</div><div class="v">${market}</div></div>
+      </div>
+      <p style="font-size:13.5px; color:#475569; line-height:1.7">
+        Öneri motorumuz, ithalat talebi, büyüme trendleri, gümrük yapıları ve Türkiye'nin mevcut ticaret anlaşmalarına dayanarak <strong>${market}</strong>'yı <strong>${product}</strong> için en iyi ihracat hedefi olarak sıralıyor.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Kapat</button>
+      <button class="btn-primary" onclick="closeModal(); navigate('exporter'); document.getElementById('searchInput').value='${product}'; performSearch()">Pazar Aramasında İncele</button>
+    </div>
+  `);
+}
+
+function renderRiskTable() {
+  document.getElementById('riskTable').innerHTML = RISK_DATA.map(r => `
+    <tr class="clickable" onclick="showRiskDetail('${r.country}', '${r.overall}')">
+      <td><span class="flag" style="margin-right:8px">${r.flag}</span>${r.country}</td>
+      <td>${riskBadge(r.political)}</td>
+      <td>${riskBadge(r.economic)}</td>
+      <td>${riskBadge(r.payment)}</td>
+      <td>${riskBadge(r.overall)}</td>
+    </tr>
+  `).join('');
+}
+
+function showRiskDetail(country, overall) {
+  const info = COUNTRY_INFO[country];
+  openModal(`
+    <div class="modal-header">
+      <h3>${country} — Risk Profili</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px; color:#475569; line-height:1.7; margin-bottom:16px">
+        ${country} için genel risk: ${riskBadge(overall)}
+      </p>
+      <h4 style="font-size:14px; color:#1e3a8a; font-weight:700; margin-bottom:10px">Dikkat Edilmesi Gerekenler</h4>
+      <ul style="font-size:13px; color:#475569; line-height:1.8; padding-left:20px">
+        <li><strong>Siyasi istikrar</strong> — hükümet sürekliliği ve politika yönelimi değerlendirilmeli.</li>
+        <li><strong>Ekonomik göstergeler</strong> — enflasyon, kur oynaklığı, GSYİH büyümesi.</li>
+        <li><strong>Ödeme riski</strong> — alıcı kredibilitesi ve bankacılık altyapısı.</li>
+        <li><strong>Ticaret politikası</strong> — gümrük tarifeleri, tarife dışı engeller, yaptırım maruziyeti.</li>
+        ${info ? `<li><strong>Ülke temelleri</strong> — Nüfus: ${info.population}, GSYİH: ${info.gdp}, KDV: ${info.vat}.</li>` : ''}
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal()">Kapat</button>
+    </div>
+  `);
+}
+
+function renderAgreementsTable() {
+  document.getElementById('agreementsTable').innerHTML = TRADE_AGREEMENTS.map(a => `
+    <tr class="clickable" onclick="showAgreementDetail('${a.country.replace(/'/g, "\\'")}', '${a.type}', '${a.since}', '${a.scope.replace(/'/g, "\\'")}', '${a.benefit.replace(/'/g, "\\'")}')">
+      <td style="font-weight:500">${a.country}</td>
+      <td><span class="badge low">${a.type}</span></td>
+      <td style="color:#64748b">${a.since}</td>
+      <td style="color:#475569;font-size:12px">${a.scope}</td>
+      <td style="color:#065f46;font-size:12px">${a.benefit}</td>
+    </tr>
+  `).join('');
+}
+
+function showAgreementDetail(country, type, since, scope, benefit) {
+  openModal(`
+    <div class="modal-header">
+      <h3>${country} — ${type}</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px">
+        <div class="mini-stat blue"><div class="label">Tür</div><div class="v" style="font-size:13px">${type}</div></div>
+        <div class="mini-stat green"><div class="label">Yürürlüğe Giriş</div><div class="v">${since}</div></div>
+      </div>
+      <h4 style="font-size:14px; color:#1e3a8a; font-weight:700; margin-bottom:10px">Kapsam</h4>
+      <p style="font-size:13px; color:#475569; line-height:1.7; margin-bottom:16px">${scope}</p>
+      <h4 style="font-size:14px; color:#1e3a8a; font-weight:700; margin-bottom:10px">Temel Faydalar</h4>
+      <div style="background:#ecfdf5; border-radius:10px; padding:14px; font-size:13px; color:#065f46">
+        ${ICON.check} ${benefit}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal()">Kapat</button>
+    </div>
+  `);
+}
+
+// ============================================
+// SAVED MARKETS PAGE
+// ============================================
+function renderSaved() {
+  const el = document.getElementById('savedContent');
+  if (STATE.shortlist.size === 0 && STATE.savedSearches.length === 0) {
+    el.innerHTML = `
+      <div class="empty">
+        <svg class="icon icon-xxl empty-icon" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <div>Henüz kayıtlı öğe yok.</div>
+        <div style="font-size:12px; margin-top:4px">Pazar Aramasından arama kaydedin veya Global İthalatçılardan şirketleri kısa listeye ekleyin.</div>
+      </div>
+    `;
+    return;
+  }
+  let html = '';
+  if (STATE.savedSearches.length) {
+    html += `<h3 style="font-size:16px; color:#1e3a8a; font-weight:700; margin-bottom:12px">Kayıtlı Aramalar</h3>`;
+    html += `<div class="card" style="margin-bottom:24px"><div class="market-table"><table>
+      <thead><tr><th>Ürün</th><th>HS Kodu</th><th>Sektör</th><th>Kayıt Tarihi</th><th>Toplam Potansiyel</th><th></th></tr></thead>
+      <tbody>${STATE.savedSearches.map(s => `
+        <tr>
+          <td style="font-weight:500">${s.productName}</td>
+          <td style="color:#64748b">${s.hsCode}</td>
+          <td>${s.sector}</td>
+          <td style="color:#64748b; font-size:12px">${s.savedAt}</td>
+          <td style="font-weight:600">${s.summary.totalExportPotential}</td>
+          <td><button class="btn-secondary" onclick="STATE.currentProduct='${s.hsCode}'; navigate('exporter'); renderStatCards(); renderMarketsTable(); document.getElementById('filterProduct').value='${s.hsCode}';">Aç</button></td>
+        </tr>
+      `).join('')}</tbody></table></div></div>`;
+  }
+  if (STATE.shortlist.size) {
+    html += `<h3 style="font-size:16px; color:#1e3a8a; font-weight:700; margin-bottom:12px">Kısa Listedeki Şirketler</h3>`;
+    const items = Array.from(STATE.shortlist).map(id => IMPORTER_COMPANIES.find(c => c.id === id)).filter(Boolean);
+    html += `<div class="companies-grid">${items.map(c => `
+      <div class="company-card">
+        <div class="company-top">
+          <div class="company-logo" style="background:${c.logoColor}; cursor:pointer" onclick="showCompanyDetail(${c.id})">${c.logo}</div>
+          <div style="flex:1;min-width:0">
+            <div class="company-name" onclick="showCompanyDetail(${c.id})">${c.name}</div>
+            <div class="company-sector">${c.sector}</div>
+          </div>
+          <button class="heart-btn saved" onclick="toggleShortlist(${c.id})"><svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        </div>
+        <div class="company-info">
+          <div class="row">📍 ${c.location}</div>
+          <div class="row">📧 ${c.email}</div>
+        </div>
+        <div class="company-actions">
+          <button class="btn btn-primary-sm" onclick="showContactModal(${c.id})">İletişim</button>
+          <button class="btn btn-outline" onclick="showCompanyDetail(${c.id})">Profil Görüntüle</button>
+        </div>
+      </div>
+    `).join('')}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function showShortlist() {
+  navigate('saved');
+}
+
+// ============================================
+// PRODUCT SEARCH / CATALOG
+// ============================================
+const PRODUCT_CATALOG = [
+  { name: "Alaşım Jantlar", hs: "8708.70", sector: "Otomotiv", topMarket: "Hindistan", potential: "$1,84 Milyar", markets: 38 },
+  { name: "Pamuklu Tişörtler", hs: "6109.10", sector: "Tekstil & Giyim", topMarket: "Almanya", potential: "$2,31 Milyar", markets: 47 },
+  { name: "Taze Portakal", hs: "0805.10", sector: "Gıda & İçecek", topMarket: "Rusya", potential: "$890 Milyon", markets: 29 },
+  { name: "Zeytinyağı", hs: "1509.10", sector: "Gıda & İçecek", topMarket: "ABD", potential: "$1,2 Milyar", markets: 35 },
+  { name: "Doğal Taş (Mermer)", hs: "2515.12", sector: "İnşaat Malzemeleri", topMarket: "ABD", potential: "$680 Milyon", markets: 42 },
+  { name: "CNC Makineleri", hs: "8458.11", sector: "Makine", topMarket: "Almanya", potential: "$720 Milyon", markets: 22 },
+  { name: "Kuru İncir", hs: "0804.20", sector: "Tarım", topMarket: "Fransa", potential: "$340 Milyon", markets: 18 },
+  { name: "LED Aydınlatma", hs: "9405.40", sector: "Elektronik", topMarket: "İngiltere", potential: "$450 Milyon", markets: 26 },
+  { name: "Endüstriyel Çözücüler", hs: "2710.12", sector: "Kimya", topMarket: "Almanya", potential: "$540 Milyon", markets: 19 },
+  { name: "Ofis Mobilyası", hs: "9403.30", sector: "Mobilya", topMarket: "BAE", potential: "$280 Milyon", markets: 14 },
+  { name: "PE Borular", hs: "3917.23", sector: "Plastik & Kauçuk", topMarket: "Mısır", potential: "$190 Milyon", markets: 16 },
+  { name: "Fren Balataları", hs: "6813.20", sector: "Otomotiv", topMarket: "Almanya", potential: "$520 Milyon", markets: 31 },
+  { name: "Triko", hs: "6110.20", sector: "Tekstil & Giyim", topMarket: "İspanya", potential: "$1,1 Milyar", markets: 39 },
+  { name: "Dondurulmuş Deniz Ürünleri", hs: "0303.89", sector: "Gıda & İçecek", topMarket: "Japonya", potential: "$410 Milyon", markets: 21 },
+  { name: "Akıllı Ev Cihazları", hs: "8543.70", sector: "Elektronik", topMarket: "Hollanda", potential: "$320 Milyon", markets: 17 }
+];
+
+function renderProductCatalog() {
+  const q = (document.getElementById('productSearchInput')?.value || '').toLowerCase();
+  const filtered = PRODUCT_CATALOG.filter(p => !q || p.name.toLowerCase().includes(q) || p.hs.includes(q) || p.sector.toLowerCase().includes(q));
+  document.getElementById('productCatalogTable').innerHTML = filtered.map(p => `
+    <tr class="clickable" onclick="goToProductMarket('${p.hs}', '${p.name.replace(/'/g, "\\'")}')">
+      <td style="font-weight:600; color:#1e3a8a">${p.name}</td>
+      <td style="color:#64748b">${p.hs}</td>
+      <td>${p.sector}</td>
+      <td>${p.topMarket}</td>
+      <td style="font-weight:600">${p.potential}</td>
+      <td><span class="badge low">${p.markets} ülke</span></td>
+    </tr>
+  `).join('');
+}
+
+function goToProductMarket(hs, name) {
+  const key = Object.keys(EXPORTER_MARKETS).find(k => k === hs);
+  if (key) {
+    STATE.currentProduct = key;
+    navigate('exporter');
+    renderStatCards();
+    renderMarketsTable(key);
+    document.getElementById('searchInput').value = name;
+    showToast(name + ' için pazarlar gösteriliyor', 'success');
+  } else {
+    showToast('Pazar verisi mevcut: Alaşım Jantlar, Pamuklu Tişörtler, Taze Portakal', 'info', 'Detaylı analiz için bu ürünlere tıklayın');
+  }
+}
+
+function performProductSearch() {
+  const q = document.getElementById('productSearchInput').value.trim();
+  if (!q) { showToast('Ürün adı veya HS kodu girin', 'warning'); return; }
+  renderProductCatalog();
+  showToast('Arama sonuçları güncellendi', 'success');
+}
+
+// ============================================
+// REPORTS
+// ============================================
+function renderReports() {
+  const el = document.getElementById('reportsContent');
+  if (STATE.reports.length === 0) {
+    el.innerHTML = `
+      <div class="empty">
+        <svg class="icon icon-xxl empty-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div>Henüz rapor yok.</div>
+        <div style="font-size:12px; margin-top:4px">Rapor oluşturmak için Pazar Arama sayfasında "Dışa Aktar" butonuna tıklayın.</div>
+        <button class="btn-primary" style="margin-top:16px" onclick="navigate('exporter')">Pazar Aramaya Git</button>
+      </div>
+    `;
+    return;
+  }
+  el.innerHTML = `<div class="card"><div class="market-table"><table>
+    <thead><tr><th>Başlık</th><th>Tür</th><th>Kayıt</th><th>Oluşturulma</th><th></th></tr></thead>
+    <tbody>${STATE.reports.map(r => `
+      <tr>
+        <td style="font-weight:500">${r.title}</td>
+        <td><span class="badge low">${r.type}</span></td>
+        <td>${r.records}</td>
+        <td style="color:#64748b; font-size:12px">${r.generatedAt}</td>
+        <td>
+          <button class="btn-secondary" onclick="showToast('Rapor indirildi (demo)', 'success')">📥 İndir</button>
+        </td>
+      </tr>
+    `).join('')}</tbody></table></div></div>`;
+}
+
+// ============================================
+// RESOURCES
+// ============================================
+function showResource(type) {
+  const content = {
+    handbook: {
+      title: 'İhracat El Kitabı',
+      desc: 'İhracat işinizi başlatmak ve büyütmek için pratik bir rehber.',
+      sections: [
+        '🧭 Adım 1: Pazar araştırması ve hedef ülke seçimi',
+        '📋 Adım 2: Ürün uyumluluğu ve sertifikasyonlar',
+        '🚢 Adım 3: Lojistik ve nakliye (Incoterms temelleri)',
+        '💳 Adım 4: Ödeme yöntemleri (Akreditif, T/T, CAD)',
+        '📊 Adım 5: Belgeler (fatura, çeki listesi, konşimento, menşe şehadetnamesi)',
+        '🤝 Adım 6: Alıcı bulma ve ilişki kurma',
+        '🎯 Adım 7: Ölçeklendirme — tekrar siparişler, distribütörler, fuarlar'
+      ]
+    },
+    customs: {
+      title: 'Gümrük Mevzuatı',
+      desc: 'Ülke bazında temel gümrük ve ithalat gereksinimleri.',
+      sections: [
+        '🇪🇺 AB: Endüstriyel ürünler için CE işareti gerekli. Kimyasallar için REACH.',
+        '🇺🇸 ABD: Gıda/kozmetik için FDA onayı. Elektronik için FCC.',
+        '🇬🇧 İngiltere: UKCA işareti (Brexit sonrası). Standart ithalat vergileri.',
+        '🇸🇦 Suudi Arabistan: SASO sertifikası gerekli. Gıda için helal.',
+        '🇦🇪 BAE: Birçok ürün için ESMA onayı. İthalatta %5 KDV.',
+        '🇮🇳 Hindistan: Birçok ürün için BIS sertifikası. GST uygulanır.',
+        '🇨🇳 Çin: Düzenlenmiş ürünler için CCC işareti.'
+      ]
+    },
+    training: {
+      title: 'Eğitim Programları',
+      desc: 'İZTO tarafından düzenlenen ücretsiz ve destekli atölyeler.',
+      sections: [
+        '📅 Dış Ticaret 101 — Her Pazartesi, 14:00 (çevrimiçi + yüz yüze)',
+        '🌐 İhracatçılar için Dijital Pazarlama — İki haftada bir Çarşamba',
+        '💼 Müzakere & Sözleşmeler — Aylık, son Cuma',
+        '🎯 Pazara Özel Atölyeler — AB, MENA, Asya rotasyonları',
+        '🏛️ Gümrük & Belgelendirme — Salıları, Ticaret Bakanlığı ortaklığında',
+        '🚀 İhracat Hızlandırma Programı — Üç aylık, 8 haftalık yoğun program',
+        '📞 Kayıt: +90 232 498 4040 · egitim@izto.org.tr'
+      ]
+    }
+  };
+  const r = content[type];
+  openModal(`
+    <div class="modal-header">
+      <h3>${r.title}</h3>
+      <button class="modal-close" onclick="closeModal()">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px; color:#475569; margin-bottom:16px">${r.desc}</p>
+      <div style="display:flex; flex-direction:column; gap:10px">
+        ${r.sections.map(s => `<div style="background:#f8fafc; padding:12px 14px; border-radius:10px; font-size:13px; color:#334155">${s}</div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Kapat</button>
+      <button class="btn-primary" onclick="closeModal(); showToast('Kaynak kaydedildi (demo)', 'success')">📥 PDF Olarak Kaydet</button>
+    </div>
+  `, true);
+}
+
+// ============================================
+// INITIAL RENDER
+// ============================================
+renderStatCards();
+renderMarketsTable();
+renderCompanies();
+renderCountryInfo();
+renderRecommendedTable();
+renderRiskTable();
+renderAgreementsTable();
+renderProductCatalog();
+updateSavedBadge();
+
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') performSearch();
+});
+document.getElementById('productSearchInput')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') performProductSearch();
+});
+document.getElementById('productSearchInput')?.addEventListener('input', () => renderProductCatalog());
+</script>
+</body>
+</html>
